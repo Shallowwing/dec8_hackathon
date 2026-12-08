@@ -1,5 +1,7 @@
 # Academic Arena
 
+Hackathon project (dec8_hackathon) by will, js and zz.
+
 A turn-based team arena game. Each turn you **answer** curriculum questions to earn AP, **plan** your moves and shots, then everyone's plans play out at once. Every blob dies in one hit. A kill is worth 200 points and a right answer 10. When only one team is left, the higher score wins. Eliminated players keep helping their team from a support layer.
 
 ## Run it
