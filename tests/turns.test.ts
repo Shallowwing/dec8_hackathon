@@ -1,8 +1,8 @@
 // The turn structure: forced answering, secret planning, simultaneous shooting.
 import { describe, expect, it } from 'vitest';
 import { ABILITIES } from '../src/shared/catalog';
-import { KILL_AP, PLAYER, QUESTIONS, SCORE, TURN, ap, ms2t } from '../src/shared/constants';
-import { simulatePlan } from '../src/shared/plan';
+import { ACTION_COST, KILL_AP, PLAYER, QUESTIONS, SCORE, TURN, ap, ms2t } from '../src/shared/constants';
+import { budgetPlan, simulatePlan } from '../src/shared/plan';
 import { STAGE_TICKS } from '../src/server/round/RoundManager';
 import { kill, liveRoom, planOf } from './helpers';
 
@@ -85,6 +85,7 @@ describe('plan stage', () => {
   it('teammates see each other’s plans; enemies never do', () => {
     const h = liveRoom();
     h.toStage('plan');
+    h.room.players.get(h.red[0])!.ap = ap(5);
     const plan = planOf({ to: [300, 300] });
     h.room.handle(h.red[0], { t: 'plan', plan });
     h.ticks(2);
@@ -118,8 +119,9 @@ describe('shooting stage', () => {
     h.toStage('plan');
     const red = h.room.players.get(h.red[0])!;
     const teal = h.room.players.get(h.teal[0])!;
-    Object.assign(red, { x: 700, y: 900 });
-    Object.assign(teal, { x: 900, y: 900 });
+    // Plenty of AP, so plans in these tests run in full.
+    Object.assign(red, { x: 700, y: 900, ap: ap(20) });
+    Object.assign(teal, { x: 900, y: 900, ap: ap(20) });
     return { h, red, teal };
   };
   const runExec = (h: ReturnType<typeof duel>['h']) => {
@@ -145,7 +147,7 @@ describe('shooting stage', () => {
     runExec(h);
     expect(teal.alive).toBe(false);
     expect(red.ammo).toBe(PLAYER.startAmmo - 1);
-    expect(red.ap - apBefore).toBe(KILL_AP);
+    expect(red.ap - apBefore).toBe(KILL_AP - ACTION_COST.shot);
     expect(h.last(red.id, 'end')).toMatchObject({ winner: 0, reason: 'elimination' });
     expect(h.last(red.id, 'end')!.players.find((p) => p.id === red.id)!.score).toBe(SCORE.elimination);
   });
@@ -244,3 +246,62 @@ function makeQ(id: string) {
   };
 }
 
+describe('action costs', () => {
+  const plan = () => planOf({ to: [760, 900], shoot: [900, 600] }, { to: [800, 900] }, { shoot: [900, 600] });
+
+  it('moving costs 1 AP per beat and a shot 3 AP, charged when shooting starts', () => {
+    const h = liveRoom(1);
+    h.toStage('plan');
+    const red = h.room.players.get(h.red[0])!;
+    red.ap = ap(10);
+    h.room.handle(red.id, { t: 'plan', plan: plan() });
+    expect(red.ap).toBe(ap(10)); // nothing is spent while planning
+    h.toStage('exec');
+    // 2 moves + 2 shots = 2 + 6 = 8 AP.
+    expect(red.ap).toBe(ap(2));
+  });
+
+  it('what you cannot pay for is dropped, beat by beat in order', () => {
+    const b = budgetPlan(plan(), ap(5), 5);
+    // Beat 1: move (1) + shot (3) = 4. Beat 2: move (1) = 5. Beat 3: shot (3) can't be paid.
+    expect(b.cost).toBe(ap(5));
+    expect(b.dropped).toBe(1);
+    expect(b.plan[2].shoot).toBeNull();
+    expect(b.plan[0].shoot).not.toBeNull();
+  });
+
+  it('a dropped move takes its roll with it, and staying still is free', () => {
+    const b = budgetPlan(planOf({ to: [760, 900], roll: true }, {}, {}), 0, 3);
+    expect(b.cost).toBe(0);
+    expect(b.plan[0]).toEqual({ to: null, shoot: null, roll: false });
+  });
+
+  it('shots with no ammo left cost nothing', () => {
+    const b = budgetPlan(planOf({ shoot: [1, 1] }, { shoot: [1, 1] }), ap(20), 1);
+    expect(b.cost).toBe(ACTION_COST.shot);
+  });
+
+  it('the plan is priced again at the start of shooting if AP dropped since', () => {
+    const h = liveRoom(1);
+    h.toStage('plan');
+    const red = h.room.players.get(h.red[0])!;
+    red.ap = ap(10);
+    h.room.handle(red.id, { t: 'plan', plan: plan() });
+    red.ap = ap(1); // e.g. spent in the shop, or AP Drain
+    h.toStage('exec');
+    expect(red.ap).toBe(0);
+    expect(red.plan[0].to).not.toBeNull();
+    expect(red.plan[0].shoot).toBeNull();
+    expect(h.last(red.id, 'denied')).toMatchObject({ action: 'plan', reason: 'plan_trimmed' });
+  });
+
+  it('Ammo gives 2 bullets for 3 AP', () => {
+    const h = liveRoom(1);
+    h.toStage('plan');
+    const red = h.room.players.get(h.red[0])!;
+    red.ap = ap(3);
+    h.room.handle(red.id, { t: 'buy', reqId: 'r1', item: 'ammo' });
+    expect(red.ammo).toBe(PLAYER.startAmmo + 2);
+    expect(red.ap).toBe(0);
+  });
+});

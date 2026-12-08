@@ -54,8 +54,8 @@ export const PLAYER = {
   rollTicks: 9, // ~300 ms at the start of a beat; invulnerable to bullets while rolling
   /** Longer than a beat, so you can't roll in two beats in a row. */
   rollCooldownTicks: 40,
-  startAmmo: 4,
-  maxAmmo: 15,
+  startAmmo: 3,
+  maxAmmo: 10,
   fireCooldownTicks: 8,
 } as const;
 
@@ -87,6 +87,13 @@ export const REWARD_AP: Record<1 | 2 | 3, number> = { 1: 2, 2: 3, 3: 4 };
 export const DEAD_REWARD_MULT = 0.5;
 /** Living players cannot hold more than this (stops hoarding). */
 export const LIVING_AP_CAP = ap(20);
+/**
+ * What planned actions cost, charged when the shooting stage starts (see
+ * budgetPlan in plan.ts). Moving costs per beat with a destination (a roll is
+ * part of that move); a shot costs per bullet actually fired, so a shot with no
+ * ammo left is free. Staying still is free.
+ */
+export const ACTION_COST = { move: ap(1), shot: ap(3) } as const;
 /** A team's dead pool cannot hold more than this. */
 export const POOL_CAP = ap(40);
 /** Share of a player's unspent AP that moves to the team pool when they die. */

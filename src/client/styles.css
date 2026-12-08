@@ -180,6 +180,8 @@ body.is-dead .banner { color: var(--dead-text); text-shadow: 0 3px 0 rgba(31, 27
 .beat .tags span { margin-right: 6px; }
 .beat .shoot { color: #b33d30; font-weight: 700; }
 .beat .roll { color: #2f8f78; font-weight: 700; }
+.plancost { font-size: 13px; }
+.plancost b { color: #b36b1c; }
 .tools { display: flex; gap: 6px; flex-wrap: wrap; }
 .tools button { padding: 6px 12px; font-size: 13px; background: rgba(245, 196, 107, 0.3); border-color: transparent; }
 .tools button.on { background: var(--ink); color: var(--lemon); border-color: var(--ink); }

@@ -30,8 +30,9 @@ src/shared/       used by BOTH client and server; no Node or DOM APIs here
   catalog.ts      shop items and abilities (costs, cooldowns, durations)
   protocol.ts     every client↔server message type
   movement.ts     stepMove(): the one movement function
-  plan.ts         Plan/Beat types, planInput() (plan → per-tick input, used by the server) and
-                  simulatePlan() (the client's preview). Same code, so previews are exact
+  plan.ts         Plan/Beat types, planInput() (plan → per-tick input, used by the server),
+                  simulatePlan() (the client's preview) and budgetPlan() (action costs: what a plan
+                  costs and what gets dropped). Same code on both sides, so previews are exact
   physics.ts      circle/wall collision, segment tests
   map.ts          walls (cover) and spawns; the arena is point-symmetric
 src/server/

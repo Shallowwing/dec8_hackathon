@@ -10,7 +10,7 @@ import {
 } from '../../shared/constants';
 import { spawnPoint } from '../../shared/map';
 import type { MoveMods } from '../../shared/movement';
-import { emptyPlan, planInput } from '../../shared/plan';
+import { budgetPlan, emptyPlan, planInput } from '../../shared/plan';
 import type {
   BankInfo, ClientMsg, EndMsg, GameEvent, PoolView, PubPlayer, ServerMsg, SnapMsg, Stage, YouView,
 } from '../../shared/protocol';
@@ -117,7 +117,9 @@ export class Room {
         return this.onAnswer(p, msg.issueId, { choice: msg.choice, text: msg.text });
       case 'plan':
         if (this.stage !== 'plan' || !p.alive) return this.deny(p, 'plan', 'not_planning');
-        p.plan = msg.plan;
+        // Store what they can pay for now, so teammates see the real plan.
+        // It's priced again (and charged) when the shooting starts.
+        p.plan = budgetPlan(msg.plan, p.ap, p.ammo).plan;
         p.ready = false;
         return;
       case 'ready':
@@ -301,9 +303,24 @@ export class Room {
         p.rollCd = 0;
         p.fireCd = 0;
         p.ready = false;
+        if (p.alive) this.chargePlan(p);
       }
     }
     this.events.push({ k: 'stage', stage, turn: this.round.turn });
+  }
+
+  /**
+   * Pays for the plan at the start of shooting. AP can have changed since it was
+   * sent (a purchase, AP Drain), so it's priced again and trimmed to what's affordable.
+   */
+  private chargePlan(p: PlayerState): void {
+    const b = budgetPlan(p.plan, p.ap, p.ammo);
+    p.plan = b.plan;
+    if (b.cost > 0 && !this.economy.debitLiving(p, b.cost)) {
+      // Can't happen (budgetPlan never exceeds p.ap), but never run an unpaid plan.
+      p.plan = emptyPlan();
+    }
+    if (b.dropped > 0) this.deny(p, 'plan', 'plan_trimmed');
   }
 
   private closeVotes(reason: string): void {

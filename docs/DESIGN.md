@@ -36,6 +36,7 @@ Note: there is no cap on answer points, so a long, careful game can be won by an
 - **Space:** roll toward the beat's destination at the start of the beat. Rolling is invulnerable to bullets for 0.3 s, and you can't roll in two beats in a row.
 - Blobs are big targets (radius 28 px in a 1600 × 1000 arena; it was 16), so shots land more often and rounds end sooner.
 - A beat with a shot moves at walking speed. A beat without one sprints (1.45×), so **shooting slows you down**.
+- **Every action costs AP** (see below). The plan bar shows what your plan costs and what you'll have left, and refuses an action you can't afford.
 - The preview runs the same movement code as the server (`shared/plan.ts`), so your path is exactly what will happen, unless a curse lands after you plan. A shot that will hit a wall is marked ✕. Shots beyond your ammo are marked "no ammo".
 
 ## AP economy
@@ -50,14 +51,27 @@ AP is stored as integers in **tenths** (`AP_SCALE = 10`), so half rewards stay e
 | Dying | half your unspent AP goes to your team pool |
 
 - **Living cap: 20 AP.** Pool cap: 40 AP per team.
-- A good answer stage (about 4 right answers) earns about 12 AP, roughly one ammo buy per beat you plan to shoot in.
+
+### Action costs (living players, paid when shooting starts)
+
+| Action | Cost |
+|---|---|
+| Moving in a beat (a roll is part of the move) | 1 AP |
+| Firing a shot | 3 AP (a planned shot with no bullet left is free, because it won't fire) |
+| Staying still | free |
+
+`budgetPlan()` in `shared/plan.ts` prices the plan beat by beat, in order, and drops what you can't pay for. The server charges for it when the shooting stage starts, and prices it again at that moment because AP can change after planning (a purchase or AP Drain). The planner uses the same function, so the preview is what will run.
+
+### Balance
+
+A medium answer (3 AP) pays for one shot. A good answer stage (about 4 right answers on Medium) earns about 12 AP: enough to move every beat (5) and fire twice (6). Answering on Easy (about 8 AP) pays for moving every beat and one shot. Every shot also needs a bullet, and bullets cost 1.5 AP each in the shop, so one fired shot costs 4.5 AP in total. A kill gives back 2 AP. The 20 AP cap means saving up gets you at most about 4 turns of moving, or 6 shots, so it pays to spend every turn. A player who answers nothing can still stand still, but can't move, so knowledge decides who gets to dodge.
 
 ### Shop (living players, answer and plan stages)
 
 | Item | Cost | Effect |
 |---|---|---|
-| Ammo | 3 | +3 bullets (max 15; you start with 4) |
-| Resupply | 3 | +3 bullets to the nearest living teammate |
+| Ammo | 3 | +2 bullets (max 10; you start with 3) |
+| Resupply | 3 | +2 bullets to the nearest living teammate |
 
 ### Support layer (eliminated players, team pool)
 
@@ -86,6 +100,7 @@ Casting is allowed during the answer and plan stages. Every effect lasts until t
 | Guess-spamming | Each wrong answer costs 3 s of a fixed 20 s stage | `QUESTIONS.wrongLockoutMs` |
 | Seeing the enemy's plan | Plans are only sent to teammates | `Room.sendSnapshots` |
 | Changing your plan after seeing the shooting start | Plans are only accepted in the plan stage | `Room.handle('plan')` |
+| Planning more than you can pay for | The plan is priced on the server when it arrives and again when shooting starts; unpaid actions are removed | `budgetPlan`, `Room.chargePlan` |
 | Impossible moves in a plan (teleporting) | The plan is only a list of target points; the server walks there at normal speed and stops when the beat ends | `shared/plan.ts` `planInput` |
 | Malformed plans | Shape-checked, at most 5 beats, points clamped into the arena | `net/validate.ts` |
 | Double-click or replayed buy or cast | Every buy and cast carries a request id; repeats are ignored | `Economy.claimRequest` |

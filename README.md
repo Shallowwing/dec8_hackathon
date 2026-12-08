@@ -24,7 +24,7 @@ Production: `npm run build && npm start`, then open http://localhost:3001.
 | Stage | Controls |
 |---|---|
 | **Answer** (20 s) | `1`–`4` or click to answer, or type for short answers · `R` or the buttons change difficulty |
-| **Plan** (25 s) | **Left-click** move there and go to the next beat · **Right-click** shoot at a spot · **Space** roll · **Tab** stay and go to the next beat · `1`–`5` pick a beat · **Backspace** clear it · **Enter** Ready · shop buttons for ammo |
+| **Plan** (25 s, moving costs 1 AP a beat, a shot 3 AP, staying is free) | **Left-click** move there and go to the next beat · **Right-click** shoot at a spot · **Space** roll · **Tab** stay and go to the next beat · `1`–`5` pick a beat · **Backspace** clear it · **Enter** Ready · shop buttons for ammo |
 | **Shoot** | watch your plans play out |
 
 **On a phone or tablet:** tap the arena to move. Tap **Shoot**, then tap a target to shoot (it switches back to Move afterwards). The **Roll**, **Stay → next** and **Clear beat** buttons replace the keys, and you tap a beat to select it. Landscape gives you a bigger arena.

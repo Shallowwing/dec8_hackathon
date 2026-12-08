@@ -14,8 +14,8 @@ export interface ShopItem {
 }
 
 export const SHOP: Record<ShopItemId, ShopItem> = {
-  ammo: { id: 'ammo', name: 'Ammo', desc: '+3 bullets', cost: 3, target: 'self', amount: 3 },
-  resupply: { id: 'resupply', name: 'Resupply', desc: '+3 bullets to the nearest ally', cost: 3, target: 'ally', amount: 3 },
+  ammo: { id: 'ammo', name: 'Ammo', desc: '+2 bullets', cost: 3, target: 'self', amount: 2 },
+  resupply: { id: 'resupply', name: 'Resupply', desc: '+2 bullets to the nearest ally', cost: 3, target: 'ally', amount: 2 },
 };
 export const SHOP_IDS = Object.keys(SHOP) as ShopItemId[];
 

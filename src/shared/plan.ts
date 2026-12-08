@@ -3,7 +3,7 @@
 // tick with planInput(); the client runs the exact same code in
 // simulatePlan() to draw the preview, so what you plan is what happens
 // (apart from what other players do).
-import { ARENA, BULLET, PLAYER, TURN } from './constants';
+import { ACTION_COST, ARENA, BULLET, PLAYER, TURN } from './constants';
 import { WALLS, type Rect } from './map';
 import { DT, isSprinting, stepMove, type InputCmd, type MoveMods, type MoveState } from './movement';
 
@@ -94,6 +94,55 @@ export function simulatePlan(
   }
   beatStarts.push({ x: s.x, y: s.y });
   return { path, beatStarts, shots };
+}
+
+export interface BudgetedPlan {
+  /** The plan that will actually run: what the player can't pay for is removed. */
+  plan: Plan;
+  /** AP (tenths) it costs. */
+  cost: number;
+  /** Actions removed because the AP ran out. */
+  dropped: number;
+}
+
+/**
+ * Prices a plan against a player's AP and ammo, beat by beat in order: a move
+ * costs ACTION_COST.move, a shot ACTION_COST.shot. Whatever can't be paid for is
+ * removed (a dropped move takes its roll with it). Shots beyond the ammo stay in
+ * the plan (they still slow you down) but cost nothing, because they won't fire.
+ * The server charges `cost` when shooting starts; the planner previews the same
+ * result, so the preview matches what happens.
+ */
+export function budgetPlan(plan: Plan, apLeft: number, ammo: number): BudgetedPlan {
+  let left = apLeft;
+  let bullets = ammo;
+  let cost = 0;
+  let dropped = 0;
+  const out = plan.map((b): Beat => {
+    const beat: Beat = { to: b.to, shoot: b.shoot, roll: b.roll };
+    if (beat.to) {
+      if (left >= ACTION_COST.move) {
+        left -= ACTION_COST.move;
+        cost += ACTION_COST.move;
+      } else {
+        beat.to = null;
+        beat.roll = false;
+        dropped++;
+      }
+    }
+    if (beat.shoot && bullets > 0) {
+      if (left >= ACTION_COST.shot) {
+        left -= ACTION_COST.shot;
+        cost += ACTION_COST.shot;
+        bullets--;
+      } else {
+        beat.shoot = null;
+        dropped++;
+      }
+    }
+    return beat;
+  });
+  return { plan: out, cost, dropped };
 }
 
 /** Furthest a player can get in one beat, for the reach circle in the planner. */

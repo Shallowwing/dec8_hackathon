@@ -53,7 +53,7 @@
           <summary>How a turn works</summary>
           <ol>
             <li><b>Answer</b> (20 s). Questions keep coming; answer as many as you can. Right answers give AP. A wrong answer costs you 3 seconds.</li>
-            <li><b>Plan</b> (25 s). Spend AP on ammo, then plan 5 beats. Each beat: click or tap to move there; <b>right-click</b> (or the <b>Shoot</b> button, then tap) to shoot at a spot; <b>Space</b> or <b>Roll</b> to roll (dodges bullets). Your teammates see your plan; enemies don't.</li>
+            <li><b>Plan</b> (25 s). Plan 5 beats. Every action costs AP: <b>moving 1 AP</b> a beat, <b>a shot 3 AP</b>, staying still is free. Ammo costs 3 AP for 2 bullets. Each beat: click or tap to move there; <b>right-click</b> (or the <b>Shoot</b> button, then tap) to shoot at a spot; <b>Space</b> or <b>Roll</b> to roll (dodges bullets). Your teammates see your plan; enemies don't.</li>
             <li><b>Shoot</b>. Every plan plays out at the same time. Predict where the enemy will be.</li>
           </ol>
           <p>Every blob dies in <b>one hit</b>. A kill gives you <b>+2 AP</b> and <b>+200 score</b>; a right answer gives <b>+10 score</b>. Once you're out you keep answering for your team's pool and cast blessings and curses. The game ends when only one team is left, and <b>the team with the higher score wins</b>.</p>
@@ -82,6 +82,7 @@
         <div id="my-fx" class="my-fx"></div>
       </div>
       <div id="planbar" class="planbar hidden">
+        <div id="plancost" class="plancost"></div>
         <div id="beats" class="beats"><button class="beat"><b>1</b><span class="tags">stay</span></button><button class="beat"><b>2</b><span class="tags">stay</span></button><button class="beat"><b>3</b><span class="tags">stay</span></button><button class="beat"><b>4</b><span class="tags">stay</span></button><button class="beat"><b>5</b><span class="tags">stay</span></button></div>
         <div class="tools">
           <div class="toolmode">

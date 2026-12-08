@@ -1,6 +1,6 @@
 // Client entry: screens, the three turn stages (answer, plan, shoot), and the support layer.
 import { ABILITIES, ABILITY_IDS, SHOP, SHOP_IDS, type AbilityId } from '../shared/catalog';
-import { LIVING_AP_CAP, PLAYER, TEAMS, TICK_RATE, TURN, fmtAp } from '../shared/constants';
+import { ACTION_COST, LIVING_AP_CAP, PLAYER, TEAMS, TICK_RATE, TURN, fmtAp } from '../shared/constants';
 import type { MoveMods } from '../shared/movement';
 import { simulatePlan, type Plan } from '../shared/plan';
 import type { Difficulty, EndMsg, LobbyMsg, PubPlayer, ServerMsg, SnapMsg, Stage } from '../shared/protocol';
@@ -121,6 +121,7 @@ const REASONS: Record<string, string> = {
   no_questions_loaded: 'No questions match the admin settings',
   insufficient_ap: 'Not enough AP',
   insufficient_pool: 'Not enough AP in the team pool',
+  plan_trimmed: 'Not enough AP for your whole plan: the last actions were dropped',
   ammo_full: 'Ammo is full',
   invalid_target: 'Pick a living player',
   team_cast_limit: 'Your team has used its casts this turn',
@@ -236,7 +237,7 @@ function currentPlans(s: SnapMsg): PlanDraw[] {
   }
   const you = s.you;
   if (you?.alive) {
-    const d = planDraw(planner.preview(you, myMods(s)), planner.plan, you.team, true, you.ammo);
+    const d = planDraw(planner.preview(you, myMods(s)), planner.budgeted().plan, you.team, true, you.ammo);
     out.push({ ...d, sel: planner.sel });
   }
   return out;
@@ -291,7 +292,12 @@ function onSnap(s: SnapMsg): void {
   renderTopbar(s);
   renderQuizHead(s, dead);
   if (living && you) renderVitals(s);
-  if (living && s.stage === 'plan') renderPlanBar(s);
+  if (living && s.stage === 'plan') {
+    // Price the plan against the AP and ammo you have right now (purchases and AP Drain change them).
+    planner.ap = you!.ap;
+    planner.ammo = you!.ammo;
+    renderPlanBar(s);
+  }
   if (dead && s.pool) renderDead(s);
 }
 
@@ -372,9 +378,13 @@ function renderVitals(s: SnapMsg): void {
 function renderPlanBar(s: SnapMsg): void {
   const y = s.you!;
   const prev = planner.preview(y, myMods(s));
+  const budget = planner.budgeted();
   const shotIdxByBeat = new Map<number, number>();
   prev.shots.forEach((sh, i) => shotIdxByBeat.set(sh.beat, i));
-  const beats = planner.plan
+  const costEl = $('plancost');
+  const costHtml = `Plan costs <b>${fmtAp(budget.cost)} AP</b> · <b>${fmtAp(y.ap - budget.cost)}</b> left <span class="muted">· move ${fmtAp(ACTION_COST.move)} · shot ${fmtAp(ACTION_COST.shot)} · stay free</span>`;
+  if (costEl.innerHTML !== costHtml) costEl.innerHTML = costHtml;
+  const beats = budget.plan
     .map((b, i) => {
       const shotIdx = shotIdxByBeat.get(i);
       const noAmmo = shotIdx !== undefined && shotIdx >= y.ammo;
@@ -532,9 +542,11 @@ canvas.addEventListener('pointerdown', (e) => {
     // Right-click always shoots. A tap or left-click uses the selected tool; Shoot
     // goes back to Move after one shot, so "Shoot, tap target, tap destination" plans a beat.
     if (e.button === 2 || (e.button === 0 && tool === 'shoot')) {
-      planner.setShot(w.x, w.y);
+      if (!planner.setShot(w.x, w.y)) toast(`Not enough AP: a shot costs ${fmtAp(ACTION_COST.shot)} AP`);
       setTool('move');
-    } else if (e.button === 0) planner.setMove(w.x, w.y, s.you, myMods(s));
+    } else if (e.button === 0 && !planner.setMove(w.x, w.y, s.you, myMods(s))) {
+      toast(`Not enough AP: moving costs ${fmtAp(ACTION_COST.move)} AP a beat. Staying still is free`);
+    }
   }
 });
 
