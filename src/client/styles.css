@@ -25,6 +25,10 @@
   --dead-line: #4a4052;
   --dead-text: #faeb95;
   --dead-muted: #b8aec2;
+  /* Reward moments: laurel, the Roman victory wreath. Kept clear of the Teal team colour. */
+  --laurel: #5e9e4f;
+  --leaf-light: #a8d58a;
+  --leaf-dark: #3f7a3a;
   --radius: 10px;
   --serif: 'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, serif;
   font-family: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
@@ -283,23 +287,23 @@ body.is-dead .banner { color: var(--dead-text); text-shadow: 0 3px 0 rgba(31, 27
 .quiz .prompt { font-family: var(--serif); font-size: 18px; font-weight: 600; line-height: 1.35; margin-bottom: 10px; }
 .quiz .choices { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
 .choice { text-align: left; }
-.choice.right { border-color: #5fae9c; background: var(--teal); }
+.choice.right { border-color: var(--laurel); background: var(--leaf-light); }
 .choice.wrong { border-color: var(--red); background: #f6b3a8; }
 .quiz form { display: flex; gap: 6px; }
 .quiz form input { flex: 1; }
 .quiz .timebar { height: 4px; background: rgba(58, 42, 34, 0.12); margin-top: 12px; border-radius: 2px; overflow: hidden; }
 .quiz .timebar i { display: block; height: 100%; background: var(--sand); }
 .quiz .result { font-family: var(--serif); font-size: 18px; font-weight: 700; }
-.quiz .result.ok { color: #2f8f78; }
+.quiz .result.ok { color: var(--leaf-dark); }
 .quiz .result.bad { color: #b33d30; }
 .quiz .explain { color: var(--muted); font-size: 13px; margin-top: 4px; }
 .quiz .src { font-size: 11px; color: var(--muted); margin-top: 8px; }
 .quiz.docked .meta, .quiz.docked .explain, .quiz.docked .src { color: var(--dead-muted); }
 .quiz.docked button, .quiz.docked input { background: #332c3a; border-color: var(--dead-line); color: var(--dead-text); }
 .quiz.docked button:hover:not(:disabled) { border-color: var(--dead); }
-.quiz.docked .choice.right { background: #2f6b5e; border-color: var(--dead); }
+.quiz.docked .choice.right { background: var(--leaf-dark); border-color: var(--leaf-light); }
 .quiz.docked .choice.wrong { background: #6b2e27; border-color: var(--red); }
-.quiz.docked .result.ok { color: var(--dead); }
+.quiz.docked .result.ok { color: var(--leaf-light); }
 .quiz.docked .result.bad { color: #ff8b7b; }
 .quiz.docked .timebar { background: #3a3242; }
 .quiz.docked .timebar i { background: var(--dead); }
@@ -425,4 +429,67 @@ body.answering .banner, body.answering .board, body.answering .feed, body.answer
 @media (pointer: coarse) {
   .planhelp { display: none; }
   .planbar kbd { display: none; }
+}
+
+/* Sound toggle: one in the lobby header, one in the corner during a round. */
+.mute-toggle {
+  width: 36px; height: 36px; padding: 0; border-radius: 50%; display: grid; place-items: center; flex: none;
+  background: var(--panel); border: 2px solid var(--edge); box-shadow: 0 3px 0 var(--edge); pointer-events: auto;
+}
+.mute-toggle svg { width: 20px; height: 20px; fill: none; stroke: var(--ink); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.mute-toggle .spk { fill: var(--ink); }
+.mute-toggle .cross { display: none; }
+.mute-toggle.off { opacity: 0.75; }
+.mute-toggle.off .wave { display: none; }
+.mute-toggle.off .cross { display: inline; stroke: #b33d30; }
+.lobby-mute { width: 42px; height: 42px; }
+.game-mute { position: fixed; top: 12px; left: 12px; z-index: 7; }
+body.in-lobby .game-mute, #join:not(.hidden) ~ .game-mute { display: none; }
+body.is-dead .game-mute { background: var(--dead-panel); border-color: var(--dead-line); box-shadow: none; }
+body.is-dead .game-mute svg { stroke: var(--dead-text); }
+body.is-dead .game-mute .spk { fill: var(--dead-text); }
+@media (max-width: 700px), (max-height: 500px) {
+  .game-mute { top: 4px; left: 4px; width: 28px; height: 28px; box-shadow: none; }
+  .game-mute svg { width: 16px; height: 16px; }
+}
+
+/* Reward moments (celebrate.ts): blade, seam, laurel leaves, wreath. */
+.fx-layer { position: fixed; inset: 0; pointer-events: none; overflow: hidden; }
+.fx-top { z-index: 40; }
+.fx-layer > * { position: absolute; pointer-events: none; }
+.fx-half { box-shadow: none; }
+.fx-arena-half { left: 0; top: 0; width: 100vw; height: 100vh; }
+.fx-blade {
+  border-radius: 999px;
+  background: linear-gradient(90deg, transparent, #7a4e1c 18%, #c98b3a 55%, #fff3c4 90%, #fff);
+  box-shadow: 0 0 12px 2px rgba(168, 213, 138, 0.9), 0 0 2px #fff;
+}
+.fx-seam {
+  border-radius: 999px; background: linear-gradient(var(--leaf-light), #f4ffe6 50%, var(--leaf-light));
+  box-shadow: 0 0 14px 6px rgba(168, 213, 138, 0.95), 0 0 36px 14px rgba(94, 158, 79, 0.55);
+  animation: fx-seam 0.5s ease-out forwards;
+}
+.fx-seam-big { animation-duration: 0.7s; }
+@keyframes fx-seam { 0% { opacity: 0; } 25% { opacity: 1; } 70% { opacity: 1; } 100% { opacity: 0; } }
+.fx-leaf {
+  z-index: 2; border-radius: 0 100% 0 100%; background: linear-gradient(135deg, var(--laurel), var(--leaf-dark));
+  box-shadow: inset -1px -1px 0 rgba(255, 255, 255, 0.25);
+}
+.fx-wreath { z-index: 3; display: grid; place-items: center; filter: drop-shadow(0 6px 14px rgba(58, 42, 34, 0.35)); }
+.fx-wreath svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.fx-wreath-text { position: relative; display: grid; justify-items: center; line-height: 1; text-align: center; }
+.fx-wreath-text b { font-family: var(--serif); font-size: calc(30px * var(--s)); color: var(--leaf-dark); letter-spacing: 0.01em; white-space: nowrap; }
+.fx-wreath-text b small { font-size: 0.5em; margin-left: 0.12em; letter-spacing: 0.04em; }
+.fx-wreath-text span {
+  margin-top: calc(4px * var(--s)); font-size: calc(10px * var(--s)); font-weight: 700; text-transform: uppercase;
+  letter-spacing: 0.08em; color: var(--ink-soft); white-space: nowrap;
+}
+.fx-bump { display: inline-block; animation: fx-bump 0.55s ease-out; }
+@keyframes fx-bump {
+  0% { transform: scale(1); }
+  40% { transform: scale(1.45); color: var(--leaf-dark); text-shadow: 0 0 10px var(--leaf-light); }
+  100% { transform: scale(1); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fx-bump { animation: none; }
 }

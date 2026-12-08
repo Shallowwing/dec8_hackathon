@@ -52,7 +52,8 @@ src/server/
   match/          team assignment
   round/          RoundManager (phases, turns, stage clock), decideOutcome, scoring (200/kill, 10/answer)
 src/client/       main.ts (student: join by code, stages, HUD, leaderboard), teacher.ts (teacher page), planner.ts (plan editing), world.ts (interpolation),
-                  render.ts (arena, plans, shots), quiz.ts, admin.ts
+                  render.ts (arena, plans, shots), quiz.ts, admin.ts,
+                  celebrate.ts (reward animations), sound.ts (Web Audio effects + mute)
 questions/        verified question banks (JSON, committed)
 config/sources.json   which question sources load
 data/             runtime files (imports, admin settings). Git-ignored
@@ -79,7 +80,7 @@ tests/            vitest; helpers.ts has makeRoom()/liveRoom()/kill()
 - Small modules with one job. `Room.ts` is wiring only. If a rule grows there, move it to its module.
 - Comments explain *why*, not what. Keep the short header comment at the top of each module current.
 - Player-facing text: short and plain. No emoji in the UI. Ability icons are the plain glyphs in `catalog.ts`.
-- Visual style: a top-down colosseum. Sand floor, stands with arches, sandstone cover, players drawn as gladiators with a team-coloured crest and shield rim (`render.ts`). Team colours come from `TEAMS` (palette `#E65747`, `#90DCCA`, `#F5C46B`, `#FAEB95`). The HUD uses parchment panels (`#FFF6D2`), dark ink text (`#3A2A22`) and serif headings. Gold and lemon are pale on sand, so give team-coloured lines a dark ink outline, and darken team-coloured text with `color-mix(... var(--ink))`. The support layer is a dark "underworld" (`--dead-*` in `styles.css`) with verdigris accents, so it looks clearly different from the living HUD.
+- Visual style: a top-down colosseum. Sand floor, stands with arches, sandstone cover, players drawn as gladiators with a team-coloured crest and shield rim (`render.ts`). Team colours come from `TEAMS` (palette `#E65747`, `#90DCCA`, `#F5C46B`, `#FAEB95`). The HUD uses parchment panels (`#FFF6D2`), dark ink text (`#3A2A22`) and serif headings. Gold and lemon are pale on sand, so give team-coloured lines a dark ink outline, and darken team-coloured text with `color-mix(... var(--ink))`. The support layer is a dark "underworld" (`--dead-*` in `styles.css`) with verdigris accents, so it looks clearly different from the living HUD. Reward moments (correct answer, your kill) use laurel green (`--laurel` `#5E9E4F`, `--leaf-light`, `--leaf-dark`): a blade cut that splits the card or arena, laurel leaves, and the reward in a wreath. Keep it clear of the Teal team colour, and no blood. Trigger them only from server messages (`q_result`, `elim`). Sounds are synthesised in `sound.ts` (no audio files); every sound respects the mute toggle.
 - Tests: use `liveRoom()` from `tests/helpers.ts` to test rules through a real `Room`. Add a test for every exploit you close.
 
 ## Git workflow

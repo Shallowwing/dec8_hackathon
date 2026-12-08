@@ -1,14 +1,16 @@
 // Client entry: screens, the three turn stages (answer, plan, shoot), and the support layer.
 import { ABILITIES, ABILITY_IDS, SHOP, SHOP_IDS, type AbilityId } from '../shared/catalog';
-import { ACTION_COST, LIVING_AP_CAP, PLAYER, TICK_RATE, TURN, fmtAp, teamDef } from '../shared/constants';
+import { ACTION_COST, KILL_AP, LIVING_AP_CAP, PLAYER, SCORE, TICK_RATE, TURN, fmtAp, teamDef } from '../shared/constants';
 import type { MoveMods } from '../shared/movement';
 import { simulatePlan, type Plan } from '../shared/plan';
 import type { Difficulty, EndMsg, LobbyMsg, PubPlayer, ServerMsg, SnapMsg, Stage } from '../shared/protocol';
 import { Input } from './input';
 import { Net, newReqId } from './net';
 import { Planner } from './planner';
+import { celebrateAnswer, celebrateKill } from './celebrate';
 import { Quiz } from './quiz';
 import { draw, fitView, teamColor, toWorld, type PlanDraw, type View } from './render';
+import { isMuted, onMuteChange, playCorrect, playKill, playWrong, setMuted, unlockAudio } from './sound';
 import { World } from './world';
 
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -84,6 +86,7 @@ function onMessage(m: ServerMsg): void {
     case 'ev':
       world.addEvents(m.list, nameOf, (id) => teamColor(playerById(id)?.team ?? 0), myId);
       for (const e of m.list) {
+        if (e.k === 'elim' && e.killer === myId && e.victim !== myId) celebrateMyKill(e.victim);
         if (e.k === 'elim' && e.victim === myId) {
           armed = null;
           toast('You were eliminated. You are now in the support layer.', true);
@@ -98,6 +101,7 @@ function onMessage(m: ServerMsg): void {
       break;
     case 'q_result':
       quiz.onResult(m);
+      celebrateResult(m);
       break;
     case 'q_cancel':
       quiz.cancel(m.issueId);
@@ -126,6 +130,41 @@ function onMessage(m: ServerMsg): void {
       break;
   }
 }
+
+// ---------------------------------------------------------------- reward moments
+// Only ever triggered by the server's own result and event messages.
+
+function celebrateResult(m: Extract<ServerMsg, { t: 'q_result' }>): void {
+  if (!m.correct) {
+    playWrong();
+    return;
+  }
+  playCorrect();
+  const label = m.reward > 0 ? `+${fmtAp(m.reward)} AP` : `+${SCORE.correctAnswer}`;
+  const sub = m.reward > 0 ? `+${SCORE.correctAnswer} score` : 'score';
+  void celebrateAnswer($('quiz'), label, sub, () => document.querySelector<HTMLElement>('#quizhead b'));
+}
+
+function celebrateMyKill(victimId: string): void {
+  playKill();
+  const v = world.players().find((p) => p.id === victimId);
+  const at = v ? { x: v.x * view.scale + view.ox, y: v.y * view.scale + view.oy } : null;
+  void celebrateKill(canvas, at, `+${SCORE.elimination}`, `+${fmtAp(KILL_AP)} AP`);
+}
+
+// Sound: unlocked by the first gesture (browsers require one); one mute state, two buttons.
+addEventListener('pointerdown', unlockAudio, { once: true });
+addEventListener('keydown', unlockAudio, { once: true });
+const muteButtons = document.querySelectorAll<HTMLButtonElement>('.mute-toggle');
+const showMute = (m: boolean): void =>
+  muteButtons.forEach((b) => {
+    b.classList.toggle('off', m);
+    b.setAttribute('aria-pressed', String(m));
+    b.title = m ? 'Sound off' : 'Sound on';
+  });
+muteButtons.forEach((b) => (b.onclick = () => setMuted(!isMuted())));
+onMuteChange(showMute);
+showMute(isMuted());
 
 const REASONS: Record<string, string> = {
   round_in_progress: 'A round is in progress',
@@ -172,6 +211,7 @@ function renderLobby(): void {
   if (!lobby) return;
   const inLobby = lobby.phase === 'lobby';
   $('lobby').classList.toggle('hidden', !inLobby || !myId);
+  document.body.classList.toggle('in-lobby', inLobby && !!myId);
   if (!inLobby) {
     $('howto').classList.add('hidden');
     return;
