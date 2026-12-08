@@ -1,7 +1,7 @@
 // The turn structure: forced answering, secret planning, simultaneous shooting.
 import { describe, expect, it } from 'vitest';
 import { ABILITIES } from '../src/shared/catalog';
-import { ACTION_COST, KILL_AP, PLAYER, QUESTIONS, SCORE, TURN, ap, ms2t } from '../src/shared/constants';
+import { ACTION_COST, KILL_AP, PLAYER, QUESTIONS, SCORE, SNAPSHOT_EVERY, TURN, ap, ms2t } from '../src/shared/constants';
 import { budgetPlan, simulatePlan } from '../src/shared/plan';
 import { STAGE_TICKS } from '../src/server/round/RoundManager';
 import { kill, liveRoom, planOf } from './helpers';
@@ -88,7 +88,7 @@ describe('plan stage', () => {
     h.room.players.get(h.red[0])!.ap = ap(5);
     const plan = planOf({ to: [300, 300] });
     h.room.handle(h.red[0], { t: 'plan', plan });
-    h.ticks(2);
+    h.ticks(SNAPSHOT_EVERY.still); // the next planning snapshot
     const allySnap = h.last(h.red[1], 'snap')!;
     const enemySnap = h.last(h.teal[0], 'snap')!;
     expect(allySnap.allyPlans.find((a) => a.id === h.red[0])?.plan).toEqual(plan);
@@ -303,5 +303,30 @@ describe('action costs', () => {
     h.room.handle(red.id, { t: 'buy', reqId: 'r1', item: 'ammo' });
     expect(red.ammo).toBe(PLAYER.startAmmo + 2);
     expect(red.ap).toBe(0);
+  });
+});
+
+describe('snapshot rate', () => {
+  // Snapshots are most of the server's traffic: send few while nothing moves.
+  it('sends 5 a second while answering and planning, 15 while shooting, and one at once on a stage change', () => {
+    const h = liveRoom();
+    const id = h.red[0];
+    const count = () => h.all(id, 'snap').length;
+
+    let before = count();
+    h.ticks(30);
+    expect(count() - before).toBe(30 / SNAPSHOT_EVERY.still);
+
+    h.toStage('plan');
+    expect(h.last(id, 'snap')!.stage).toBe('plan'); // sent on the tick the stage changed
+    before = count();
+    h.ticks(30);
+    expect(count() - before).toBe(30 / SNAPSHOT_EVERY.still);
+
+    h.toStage('exec');
+    expect(h.last(id, 'snap')!.stage).toBe('exec');
+    before = count();
+    h.ticks(30);
+    expect(count() - before).toBe(30 / SNAPSHOT_EVERY.moving);
   });
 });

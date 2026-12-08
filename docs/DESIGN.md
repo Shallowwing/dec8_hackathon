@@ -7,7 +7,7 @@ All numbers below live in `src/shared/constants.ts` and `src/shared/catalog.ts`.
 ## Games, codes and the teacher
 
 - A **teacher** opens `/teacher.html` and creates a game. The server gives it a **5-character code** (no 0/O/1/I/L, so it's easy to read off a board) and the teacher a secret key, kept in their browser so a refresh rejoins the same game.
-- **Students** join with the code and a name. Up to 16 students per game; up to 100 games per server at once. A game with nobody in it (no teacher, no students) is removed after 30 minutes.
+- **Students** join with the code and a name. Up to 30 students per game; up to 100 games per server at once. A game with nobody in it (no teacher, no students) is removed after 30 minutes.
 - **Only the teacher** chooses the settings and starts or stops a round. There is no student host.
 - **Modes:** *Teams* (2-4 teams; students pick a team, or the teacher moves or shuffles them) or *Solo* (everyone for themselves: each student is their own team, spread evenly around the arena's edge; the highest score wins when one student is left).
 - **Questions:** the teacher picks subjects from the server's bank (which the admin page filters first), and can write their own multiple-choice or short-answer questions. Teacher questions go through the same `verifyQuestion()` as every other question, are marked as verified by the teacher, and exist only in that game. "Only use my own questions" turns the bank off.
@@ -131,7 +131,7 @@ Casting is allowed during the answer and plan stages. Every effect lasts until t
 
 ## Networking
 
-- Server tick: 30 Hz. Snapshots: 15 Hz, one per player (only you get your AP and ammo; only the dead get the pool; only teammates get your plan).
+- Server tick: 30 Hz. Snapshots, one per player: 15 Hz while shooting and in the countdown, 5 Hz while answering, planning and on the end screen (nothing moves then), 1 Hz in the lobby, and one at once on every stage change. Snapshots are most of the server's traffic, so this keeps a 30-player game light on a small server (only you get your AP and ammo; only the dead get the pool; only teammates get your plan).
 - No real-time input is sent. The client sends its plan, Ready, purchases, casts and answers.
 - Players and bullets are drawn 100 ms in the past, blended between snapshots.
 

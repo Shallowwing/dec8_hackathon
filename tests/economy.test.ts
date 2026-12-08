@@ -1,7 +1,7 @@
 // The exploit checklist from docs/DESIGN.md, as tests against a real Room.
 import { describe, expect, it } from 'vitest';
 import { ABILITIES, SHOP } from '../src/shared/catalog';
-import { DEAD_REWARD_MULT, LIVING_AP_CAP, POOL_CAP, POOL_RULES, REWARD_AP, SCORE, ap, ms2t } from '../src/shared/constants';
+import { DEAD_REWARD_MULT, LIVING_AP_CAP, POOL_CAP, POOL_RULES, REWARD_AP, SCORE, SNAPSHOT_EVERY, ap, ms2t } from '../src/shared/constants';
 import { TeamPool } from '../src/server/dead/TeamPool';
 import { teamScores } from '../src/server/round/scoring';
 import { kill, liveRoom, planOf } from './helpers';
@@ -256,7 +256,7 @@ describe('dead layer', () => {
     h.room.economy.pool(0).contribute(d1, ap(10));
     h.room.handle(d1, { t: 'cast', reqId: 'a', ability: 'fog', target: enemy });
     h.room.handle(h.red[2], { t: 'vote', voteId: h.room.votes.get(0)!.id, yes: true });
-    h.ticks(2);
+    h.ticks(SNAPSHOT_EVERY.still); // the next snapshot while answering
     const snap = h.last(enemy, 'snap')!;
     const reds = snap.players.filter((p) => p.team === 0 && p.alive);
     expect(reds).toHaveLength(0); // red's survivor spawns far away

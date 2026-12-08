@@ -1,8 +1,8 @@
 // Teacher-run games: codes, many games at once, teacher-only controls, solo
 // mode and the teacher's own questions.
 import { describe, expect, it } from 'vitest';
-import { PLAYER, ROUND, ms2t } from '../src/shared/constants';
-import { WALLS, soloSpawn } from '../src/shared/map';
+import { ARENA, MAX_PLAYERS, PLAYER, ROUND, ms2t } from '../src/shared/constants';
+import { WALLS, soloSpawn, spawnPoint } from '../src/shared/map';
 import type { CustomQuestionInput, ServerMsg } from '../src/shared/protocol';
 import { CODE_ALPHABET, CODE_LENGTH, cleanCode, parseClientMsg } from '../src/server/net/validate';
 import { GameRegistry } from '../src/server/rooms/GameRegistry';
@@ -224,19 +224,40 @@ describe('solo mode', () => {
     expect(last('t1', 'denied')).toMatchObject({ reason: 'need_two_players' });
   });
 
-  it('spawns are inside the arena, clear of walls, and apart from each other for up to 16 players', () => {
-    for (let n = 2; n <= 16; n++) {
+  const clearOfWalls = (p: { x: number; y: number }) => {
+    for (const w of WALLS) {
+      const cx = Math.max(w.x, Math.min(p.x, w.x + w.w));
+      const cy = Math.max(w.y, Math.min(p.y, w.y + w.h));
+      expect(Math.hypot(p.x - cx, p.y - cy)).toBeGreaterThan(PLAYER.radius);
+    }
+    expect(p.x).toBeGreaterThanOrEqual(PLAYER.radius);
+    expect(p.y).toBeGreaterThanOrEqual(PLAYER.radius);
+    expect(p.x).toBeLessThanOrEqual(ARENA.w - PLAYER.radius);
+    expect(p.y).toBeLessThanOrEqual(ARENA.h - PLAYER.radius);
+  };
+  const apart = (pts: Array<{ x: number; y: number }>, gap: number) => {
+    for (let i = 0; i < pts.length; i++) for (let j = i + 1; j < pts.length; j++) {
+      expect(Math.hypot(pts[i].x - pts[j].x, pts[i].y - pts[j].y)).toBeGreaterThan(gap);
+    }
+  };
+
+  it('team spawns are inside the arena, clear of walls, and apart, even with every student on one team', () => {
+    // Every team can hold a full game, and two teams' spawns never overlap.
+    const all = [0, 1, 2, 3].flatMap((team) => Array.from({ length: MAX_PLAYERS }, (_, i) => spawnPoint(team, i)));
+    all.forEach(clearOfWalls);
+    apart(all, PLAYER.radius * 2);
+    // The arena is point-symmetric, so teams 0/1 and 2/3 mirror each other.
+    for (let i = 0; i < MAX_PLAYERS; i++) {
+      expect(spawnPoint(1, i)).toEqual({ x: ARENA.w - spawnPoint(0, i).x, y: ARENA.h - spawnPoint(0, i).y });
+      expect(spawnPoint(3, i)).toEqual({ x: ARENA.w - spawnPoint(2, i).x, y: ARENA.h - spawnPoint(2, i).y });
+    }
+  });
+
+  it('solo spawns are inside the arena, clear of walls, and apart from each other for a full game', () => {
+    for (let n = 2; n <= MAX_PLAYERS; n++) {
       const pts = Array.from({ length: n }, (_, i) => soloSpawn(i, n));
-      for (const p of pts) {
-        for (const w of WALLS) {
-          const cx = Math.max(w.x, Math.min(p.x, w.x + w.w));
-          const cy = Math.max(w.y, Math.min(p.y, w.y + w.h));
-          expect(Math.hypot(p.x - cx, p.y - cy)).toBeGreaterThan(PLAYER.radius);
-        }
-      }
-      for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) {
-        expect(Math.hypot(pts[i].x - pts[j].x, pts[i].y - pts[j].y)).toBeGreaterThan(PLAYER.radius * 3);
-      }
+      pts.forEach(clearOfWalls);
+      apart(pts, PLAYER.radius * 3);
     }
     // Two players face each other across the middle, like a duel.
     expect(soloSpawn(0, 2)).toEqual({ x: 80, y: 500 });

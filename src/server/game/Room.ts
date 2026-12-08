@@ -336,7 +336,24 @@ export class Room {
     }
 
     if (this.events.length) this.broadcast({ t: 'ev', list: this.events.splice(0) });
-    if (this.tick % SNAPSHOT_EVERY === 0) this.sendSnapshots();
+    if (this.snapshotDue()) this.sendSnapshots();
+  }
+
+  private lastSnapKey = '';
+
+  /** Snapshot cadence by stage (see SNAPSHOT_EVERY); a stage change sends one at once. */
+  private snapshotDue(): boolean {
+    const phase = this.round.phase;
+    const key = `${phase}:${this.round.turn}:${this.stage}`;
+    if (key !== this.lastSnapKey) {
+      this.lastSnapKey = key;
+      return true;
+    }
+    const every =
+      phase === 'lobby' ? SNAPSHOT_EVERY.lobby
+      : phase === 'countdown' || this.stage === 'exec' ? SNAPSHOT_EVERY.moving
+      : SNAPSHOT_EVERY.still;
+    return this.tick % every === 0;
   }
 
   private updateStage(): void {

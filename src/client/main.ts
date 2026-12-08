@@ -393,7 +393,7 @@ function renderTopbar(s: SnapMsg): void {
       : `${BANNERS[s.stage][0]} ${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, '0')}`;
   const turnText = s.maxTurns > 0 ? `Turn ${s.turn}/${s.maxTurns}` : `Turn ${s.turn}`;
   const timer = `<div class="timer"><span class="muted">${turnText}</span> ${stage}</div>`;
-  // Solo games can have up to 16 "teams": the leaderboard says enough there.
+  // Solo games can have up to 30 "teams": the leaderboard says enough there.
   const chips = (s.teams.length > 4 ? [] : s.teams)
     .filter((t) => t.members > 0)
     .map(

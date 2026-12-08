@@ -4,8 +4,19 @@
 /** Simulation ticks per second. All gameplay timers are counted in ticks. */
 export const TICK_RATE = 30;
 export const TICK_MS = 1000 / TICK_RATE;
-/** Server sends a snapshot every N ticks (30 / 2 = 15 snapshots per second). */
-export const SNAPSHOT_EVERY = 2;
+/**
+ * Server sends a snapshot every N ticks. Snapshots are most of the server's
+ * traffic, and nothing moves while players answer or plan, so those stages
+ * send far fewer. A stage change always sends one at once.
+ */
+export const SNAPSHOT_EVERY = {
+  /** Shooting and the countdown: things move, so 15 per second. */
+  moving: 2,
+  /** Answering, planning, the end screen: only timers, Ready and plans change. 5 per second. */
+  still: 6,
+  /** Lobby: 1 per second. */
+  lobby: 30,
+} as const;
 export const ms2t = (ms: number): number => Math.round(ms / TICK_MS);
 
 /**
@@ -152,4 +163,4 @@ export function teamDef(i: number): TeamDef {
 }
 
 /** Most students in one game. */
-export const MAX_PLAYERS = 16;
+export const MAX_PLAYERS = 30;
