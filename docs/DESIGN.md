@@ -34,6 +34,7 @@ Note: there is no cap on answer points, so a long, careful game can be won by an
 - **Left-click:** walk (or roll) toward that point, then select the next beat. The point is kept inside the reach circle.
 - **Right-click:** shoot at that point halfway through the beat (tick 12 of 24). Right-click the same spot again to remove it.
 - **Space:** roll toward the beat's destination at the start of the beat. Rolling is invulnerable to bullets for 0.3 s, and you can't roll in two beats in a row.
+- Blobs are big targets (radius 28 px in a 1600 × 1000 arena; it was 16), so shots land more often and rounds end sooner.
 - A beat with a shot moves at walking speed. A beat without one sprints (1.45×), so **shooting slows you down**.
 - The preview runs the same movement code as the server (`shared/plan.ts`), so your path is exactly what will happen, unless a curse lands after you plan. A shot that will hit a wall is marked ✕. Shots beyond your ammo are marked "no ammo".
 

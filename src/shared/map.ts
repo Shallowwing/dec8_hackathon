@@ -36,5 +36,5 @@ export function spawnPoint(team: number, index: number): { x: number; y: number 
   const [x, y] = list[index % list.length];
   // Extra players beyond the list get nudged so they don't stack.
   const ring = Math.floor(index / list.length);
-  return { x: x + (team === 0 ? ring * 40 : team === 1 ? -ring * 40 : 0), y };
+  return { x: x + (team === 0 ? ring * 64 : team === 1 ? -ring * 64 : 0), y };
 }

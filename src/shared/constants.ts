@@ -43,7 +43,7 @@ export const TURN = {
 export const EXEC_TICKS = TURN.beats * TURN.beatTicks + TURN.tailTicks;
 
 export const PLAYER = {
-  radius: 16,
+  radius: 28,
   /** One hit kills. */
   maxHp: 1,
   speed: 210, // px per second

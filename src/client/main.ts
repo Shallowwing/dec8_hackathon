@@ -266,6 +266,8 @@ function onSnap(s: SnapMsg): void {
   }
 
   document.body.classList.toggle('is-dead', dead);
+  // Living players answer on a full-screen card, so nothing else competes for attention.
+  document.body.classList.toggle('answering', living && s.phase === 'live' && s.stage === 'quiz' && !!you?.inRound);
   $('hud').classList.toggle('hidden', !living);
   $('dead').classList.toggle('hidden', !dead);
   $('planbar').classList.toggle('hidden', !(living && s.stage === 'plan'));
