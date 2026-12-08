@@ -65,6 +65,12 @@ export class RoundManager {
     return this.maxTurns > 0 && this.turn >= this.maxTurns;
   }
 
+  /** The teacher stopped the round. */
+  toLobby(tick: number): void {
+    this.phase = 'lobby';
+    this.phaseTick = tick;
+  }
+
   end(tick: number): void {
     this.phase = 'ended';
     this.phaseTick = tick;

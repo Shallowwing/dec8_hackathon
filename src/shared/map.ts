@@ -31,6 +31,27 @@ const SPAWNS: Array<Array<[number, number]>> = [
   [[800, 940], [980, 940], [620, 940], [1160, 940], [440, 940]],
 ];
 
+/**
+ * Solo mode: n players spread evenly around the arena's edge, starting at the
+ * middle of the left side (so two players face each other like teams 0 and 1).
+ */
+export function soloSpawn(i: number, n: number): { x: number; y: number } {
+  const m = 80;
+  const w = ARENA.w - 2 * m;
+  const h = ARENA.h - 2 * m;
+  const per = 2 * (w + h);
+  // Distance along the inset edge, going down the left side first from its middle.
+  let d = (((i / Math.max(1, n)) * per + h / 2) % per + per) % per;
+  // Left side top→bottom, bottom side left→right, right side bottom→top, top side right→left.
+  if (d < h) return { x: m, y: m + d };
+  d -= h;
+  if (d < w) return { x: m + d, y: m + h };
+  d -= w;
+  if (d < h) return { x: m + w, y: m + h - d };
+  d -= h;
+  return { x: m + w - d, y: m };
+}
+
 export function spawnPoint(team: number, index: number): { x: number; y: number } {
   const list = SPAWNS[team % SPAWNS.length];
   const [x, y] = list[index % list.length];

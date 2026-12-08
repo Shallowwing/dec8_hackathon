@@ -1,6 +1,6 @@
 // Client entry: screens, the three turn stages (answer, plan, shoot), and the support layer.
 import { ABILITIES, ABILITY_IDS, SHOP, SHOP_IDS, type AbilityId } from '../shared/catalog';
-import { ACTION_COST, LIVING_AP_CAP, PLAYER, TEAMS, TICK_RATE, TURN, fmtAp } from '../shared/constants';
+import { ACTION_COST, LIVING_AP_CAP, PLAYER, TICK_RATE, TURN, fmtAp, teamDef } from '../shared/constants';
 import type { MoveMods } from '../shared/movement';
 import { simulatePlan, type Plan } from '../shared/plan';
 import type { Difficulty, EndMsg, LobbyMsg, PubPlayer, ServerMsg, SnapMsg, Stage } from '../shared/protocol';
@@ -53,12 +53,17 @@ const quiz = new Quiz($('quiz'), (issueId, a) => net.send({ t: 'q_ans', issueId,
 $<HTMLFormElement>('join-form').onsubmit = (e) => {
   e.preventDefault();
   const name = $<HTMLInputElement>('join-name').value.trim();
-  if (!name) return;
+  const code = $<HTMLInputElement>('join-code').value.replace(/\s+/g, '').toUpperCase();
+  if (!name || !code) return;
   localStorage.setItem('aa-name', name);
-  net.connect(name);
+  $('join-error').textContent = '';
+  net.open({ t: 'join', name, code });
   $<HTMLFormElement>('join-form').querySelector('button')!.disabled = true;
 };
 $<HTMLInputElement>('join-name').value = localStorage.getItem('aa-name') ?? '';
+// A link like /?code=ABCDE fills the code in.
+$<HTMLInputElement>('join-code').value = new URLSearchParams(location.search).get('code')?.toUpperCase() ?? '';
+($<HTMLInputElement>('join-code').value ? $('join-name') : $('join-code')).focus();
 
 // ---------------------------------------------------------------- messages
 
@@ -98,8 +103,16 @@ function onMessage(m: ServerMsg): void {
       quiz.cancel(m.issueId);
       break;
     case 'denied':
-      if (m.action === 'join') $('join-error').textContent = reasonText(m.reason);
-      else toast(reasonText(m.reason));
+      if (m.action === 'join') {
+        $('join-error').textContent = reasonText(m.reason);
+        $<HTMLFormElement>('join-form').querySelector('button')!.disabled = false;
+        // Removed by the teacher: back to the join screen.
+        if (m.reason === 'removed_by_teacher') {
+          myId = null;
+          $('lobby').classList.add('hidden');
+          $('join').classList.remove('hidden');
+        }
+      } else toast(reasonText(m.reason));
       break;
     case 'ok':
       if (m.action === 'cast') toast(m.detail === 'vote_opened' ? 'Vote opened for your team' : 'Cast!', true);
@@ -115,7 +128,6 @@ function onMessage(m: ServerMsg): void {
 }
 
 const REASONS: Record<string, string> = {
-  host_only: 'Only the host can do that',
   round_in_progress: 'A round is in progress',
   need_players_on_two_teams: 'Need players on at least two teams',
   no_questions_loaded: 'No questions match the admin settings',
@@ -137,6 +149,10 @@ const REASONS: Record<string, string> = {
   not_planning: 'Plans can only be changed in the plan stage',
   not_answer_stage: 'The answer stage is over',
   room_full: 'The room is full',
+  no_such_game: 'No game with that code. Check it with your teacher',
+  game_full: 'That game is full',
+  removed_by_teacher: 'Your teacher removed you from the game',
+  solo_mode: 'Everyone plays on their own in this game',
   eliminated_players_cannot_buy: 'You are eliminated',
   timeout: 'time ran out',
   rejected: 'voted down',
@@ -163,14 +179,20 @@ function renderLobby(): void {
   endMsg = null;
   $('end').classList.add('hidden');
   const l = lobby;
-  const isHost = l.hostId === myId;
   const me = l.players.find((p) => p.id === myId);
+  const solo = l.settings.mode === 'solo';
+  $('lobby-code').textContent = l.code;
   $('bank-info').textContent = `${l.bank.count} questions · ${l.bank.subjects.join(', ') || 'none'}${
     l.bank.curriculum ? ` · ${l.bank.curriculum}` : ''
   }`;
   $('lobby-count').textContent = String(l.players.length);
-  $('teams').dataset.n = String(l.settings.teamCount);
-  $('teams').innerHTML = TEAMS.slice(0, l.settings.teamCount)
+  $('lobby-pick').textContent = solo ? 'Everyone for themselves' : 'Pick your team';
+  $('teams').dataset.n = String(solo ? 1 : l.settings.teamCount);
+  if (solo) {
+    $('teams').innerHTML = `<ul class="solo-list">${l.players
+      .map((p) => `<li class="${p.id === myId ? 'me' : ''}">${esc(p.name)}</li>`)
+      .join('')}</ul>`;
+  } else $('teams').innerHTML = Array.from({ length: l.settings.teamCount }, (_, i) => teamDef(i))
     .map((t) => {
       const members = l.players.filter((p) => p.team === t.id);
       const mine = me?.team === t.id;
@@ -179,7 +201,7 @@ function renderLobby(): void {
         <ul>${members
           .map(
             (p) =>
-              `<li class="${p.id === myId ? 'me' : ''}">${esc(p.name)}${p.id === l.hostId ? ' <span class="badge">host</span>' : ''}</li>`,
+              `<li class="${p.id === myId ? 'me' : ''}">${esc(p.name)}</li>`,
           )
           .join('')}</ul>
         <span class="team-cta">${mine ? 'Your team' : 'Tap to join'}</span></button>`;
@@ -188,17 +210,16 @@ function renderLobby(): void {
   $('teams').querySelectorAll<HTMLElement>('.team').forEach((el) => {
     el.onclick = () => net.send({ t: 'team', team: Number(el.dataset.team) });
   });
-  const turns = $<HTMLSelectElement>('set-turns');
-  const tc = $<HTMLSelectElement>('set-teams');
-  const tv = String(l.settings.maxTurns);
-  if (![...turns.options].some((o) => o.value === tv)) turns.add(new Option(tv, tv));
-  turns.value = tv;
-  tc.value = String(l.settings.teamCount);
-  for (const el of [turns, tc, $<HTMLButtonElement>('start')]) (el as HTMLButtonElement).disabled = !isHost;
-  // Only the host gets settings and Start; everyone else sees a waiting line.
-  $('host-settings').classList.toggle('hidden', !isHost);
-  $('start').classList.toggle('hidden', !isHost);
-  $('lobby-note').textContent = isHost ? 'You are the host. Start when everyone has a team.' : 'Waiting for the host to start the round…';
+  // The teacher sets the game up and starts it; students see what was chosen.
+  $('lobby-mode').innerHTML = [
+    solo ? 'Solo' : `${l.settings.teamCount} teams`,
+    l.settings.maxTurns > 0 ? `${l.settings.maxTurns} turns` : 'No turn limit',
+  ]
+    .map((x) => `<span>${x}</span>`)
+    .join('');
+  $('lobby-note').textContent = l.teacherOnline
+    ? 'Waiting for your teacher to start the game…'
+    : 'Your teacher has closed the game page. Waiting for them to come back…';
 }
 
 // How to play: a modal behind the i button, so the lobby stays clean.
@@ -212,11 +233,6 @@ howto.onclick = (e) => {
 addEventListener('keydown', (e) => {
   if (e.key === 'Escape' && !howto.classList.contains('hidden')) setHowto(false);
 });
-$<HTMLSelectElement>('set-turns').onchange = (e) =>
-  net.send({ t: 'settings', maxTurns: Number((e.target as HTMLSelectElement).value) });
-$<HTMLSelectElement>('set-teams').onchange = (e) =>
-  net.send({ t: 'settings', teamCount: Number((e.target as HTMLSelectElement).value) });
-$('start').onclick = () => net.send({ t: 'start' });
 
 // ---------------------------------------------------------------- stages
 
@@ -337,11 +353,12 @@ function renderTopbar(s: SnapMsg): void {
       : `${BANNERS[s.stage][0]} ${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, '0')}`;
   const turnText = s.maxTurns > 0 ? `Turn ${s.turn}/${s.maxTurns}` : `Turn ${s.turn}`;
   const timer = `<div class="timer"><span class="muted">${turnText}</span> ${stage}</div>`;
-  const chips = s.teams
+  // Solo games can have up to 16 "teams": the leaderboard says enough there.
+  const chips = (s.teams.length > 4 ? [] : s.teams)
     .filter((t) => t.members > 0)
     .map(
       (t) =>
-        `<div class="teamchip" style="--c:${TEAMS[t.id].color}"><span class="dots">${'●'.repeat(t.alive)}${'○'.repeat(
+        `<div class="teamchip" style="--c:${teamDef(t.id).color}"><span class="dots">${'●'.repeat(t.alive)}${'○'.repeat(
           t.members - t.alive,
         )}</span> ${t.total}</div>`,
     )
@@ -585,11 +602,15 @@ function renderEnd(): void {
   $('dead').classList.add('hidden');
   $('quizhead').classList.add('hidden');
   quiz.reset();
+  // Solo: every player is their own team, so the winner is a player.
+  const solo = lobby?.settings.mode === 'solo';
+  const winnerName =
+    m.winner === null ? '' : solo ? esc(m.players.find((p) => p.team === m.winner)?.name ?? '?') : teamDef(m.winner).name;
   const title =
-    m.winner === null ? 'Draw' : `<span class="team-name" style="--c:${TEAMS[m.winner].color}">${TEAMS[m.winner].name}</span> wins`;
+    m.winner === null ? 'Draw' : `<span class="team-name" style="--c:${teamDef(m.winner).color}">${winnerName}</span> wins`;
   const why =
     m.reason === 'elimination'
-      ? 'One team left standing · the higher score wins'
+      ? solo ? 'One player left standing · the highest score wins' : 'One team left standing · the higher score wins'
       : m.reason === 'time'
         ? 'Turn limit reached · the higher score wins'
         : 'Scores were tied';
@@ -597,18 +618,18 @@ function renderEnd(): void {
     .filter((t) => t.members > 0)
     .map(
       (t) =>
-        `<tr><td class="team-name" style="--c:${TEAMS[t.id].color}">${TEAMS[t.id].name}</td><td>${t.eliminations}</td><td>${t.alive}</td><td>${t.academic}</td><td><b>${t.total}</b></td></tr>`,
+        `<tr><td class="team-name" style="--c:${teamDef(t.id).color}">${teamDef(t.id).name}</td><td>${t.eliminations}</td><td>${t.alive}</td><td>${t.academic}</td><td><b>${t.total}</b></td></tr>`,
     )
     .join('');
   const players = [...m.players]
     .sort((a, b) => b.score - a.score)
     .map(
       (p) =>
-        `<tr><td class="team-name" style="--c:${TEAMS[p.team].color}">${esc(p.name)}${p.alive ? '' : ' <span class="muted">out</span>'}</td><td><b>${p.score}</b></td><td>${p.kills}</td><td>${p.correct}/${p.correct + p.wrong}</td><td>${fmtAp(p.apEarned)}</td><td>${fmtAp(p.contributed)}</td></tr>`,
+        `<tr><td class="team-name" style="--c:${teamDef(p.team).color}">${esc(p.name)}${p.alive ? '' : ' <span class="muted">out</span>'}</td><td><b>${p.score}</b></td><td>${p.kills}</td><td>${p.correct}/${p.correct + p.wrong}</td><td>${fmtAp(p.apEarned)}</td><td>${fmtAp(p.contributed)}</td></tr>`,
     )
     .join('');
   $('end-card').innerHTML = `<h2>${title}</h2><div class="muted">${why}</div>
-    <table><tr><th>Team</th><th>Kills</th><th>Alive</th><th>From answers</th><th>Score</th></tr>${teams}</table>
+    ${solo ? '' : `<table><tr><th>Team</th><th>Kills</th><th>Alive</th><th>From answers</th><th>Score</th></tr>${teams}</table>`}
     <table><tr><th>Player</th><th>Score</th><th>Kills</th><th>Correct</th><th>AP earned</th><th>To pool</th></tr>${players}</table>
     <p class="muted">Back to the lobby in a few seconds.</p>`;
   $('end').classList.remove('hidden');

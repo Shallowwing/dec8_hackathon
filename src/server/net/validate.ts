@@ -4,10 +4,22 @@
 import { ABILITY_IDS, SHOP_IDS, type AbilityId, type ShopItemId } from '../../shared/catalog';
 import { TURN } from '../../shared/constants';
 import { clampPoint, type Beat, type Plan, type Point } from '../../shared/plan';
-import type { ClientMsg, Difficulty } from '../../shared/protocol';
+import type { ClientMsg, CustomQuestionInput, Difficulty, GameSettings } from '../../shared/protocol';
 
-/** Largest message we accept, in bytes. A full plan is ~400 bytes. */
-export const MAX_MESSAGE_BYTES = 2048;
+/** Largest message we accept, in bytes. A full plan is ~400 bytes; a teacher's question up to ~2.5 KB. */
+export const MAX_MESSAGE_BYTES = 4096;
+
+/** Game codes: 5 characters, no 0/O/1/I/L so they're easy to read off a board. */
+export const CODE_ALPHABET = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+export const CODE_LENGTH = 5;
+const CODE_RE = new RegExp(`^[${CODE_ALPHABET}]{${CODE_LENGTH}}$`);
+
+/** Codes are typed by students: accept lower case and stray spaces. */
+export function cleanCode(v: unknown): string | null {
+  if (typeof v !== 'string' || v.length > 20) return null;
+  const c = v.replace(/\s+/g, '').toUpperCase();
+  return CODE_RE.test(c) ? c : null;
+}
 
 type Obj = Record<string, unknown>;
 
@@ -25,6 +37,49 @@ export function cleanName(v: unknown): string | null {
   const s = v.normalize('NFKC').replace(CONTROL_CHARS, '').trim();
   const chars = [...s].slice(0, 16).join('');
   return chars.length ? chars : null;
+}
+
+const isDiff = (v: unknown): v is Difficulty => v === 1 || v === 2 || v === 3;
+
+/** Plain text from a teacher: control characters removed, trimmed, length-capped. */
+function cleanText(v: unknown, max: number): string | null {
+  if (typeof v !== 'string') return null;
+  const s = v.normalize('NFKC').replace(CONTROL_CHARS, ' ').trim();
+  return s.length && s.length <= max ? s : null;
+}
+
+function parseCustomQuestion(v: unknown): CustomQuestionInput | null {
+  if (!isObj(v) || (v.type !== 'mcq' && v.type !== 'short') || !isDiff(v.difficulty)) return null;
+  const prompt = cleanText(v.prompt, 500);
+  const subject = cleanText(v.subject, 80);
+  if (!prompt || !subject) return null;
+  const list = (x: unknown, max: number): string[] | null => {
+    if (!Array.isArray(x) || x.length > max) return null;
+    const out = x.map((s) => cleanText(s, 200));
+    return out.every((s): s is string => s !== null) ? out : null;
+  };
+  if (v.type === 'mcq') {
+    const choices = list(v.choices, 6);
+    if (!choices || !Number.isInteger(v.answerIndex)) return null;
+    return { type: 'mcq', prompt, subject, difficulty: v.difficulty, choices, answerIndex: v.answerIndex as number };
+  }
+  const accepted = list(v.accepted, 10);
+  return accepted ? { type: 'short', prompt, subject, difficulty: v.difficulty, accepted } : null;
+}
+
+function parseSettings(v: unknown): Partial<GameSettings> | null {
+  if (!isObj(v)) return null;
+  const out: Partial<GameSettings> = {};
+  if (v.mode !== undefined) {
+    if (v.mode !== 'teams' && v.mode !== 'solo') return null;
+    out.mode = v.mode;
+  }
+  for (const k of ['teamCount', 'maxTurns'] as const) {
+    if (v[k] === undefined) continue;
+    if (!Number.isInteger(v[k])) return null;
+    out[k] = v[k] as number;
+  }
+  return out;
 }
 
 function parsePoint(v: unknown): Point | null | undefined {
@@ -61,24 +116,56 @@ export function parseClientMsg(raw: string): ClientMsg | null {
   switch (m.t) {
     case 'join': {
       const name = cleanName(m.name);
-      return name ? { t: 'join', name } : null;
+      const code = cleanCode(m.code);
+      return name && code ? { t: 'join', name, code } : null;
     }
     case 'team':
       return Number.isInteger(m.team) ? { t: 'team', team: m.team as number } : null;
-    case 'settings': {
-      const out: Extract<ClientMsg, { t: 'settings' }> = { t: 'settings' };
-      if (m.maxTurns !== undefined) {
-        if (!Number.isInteger(m.maxTurns)) return null;
-        out.maxTurns = m.maxTurns as number;
+
+    // ---- teacher ----
+    case 'teach_create':
+      if (m.password !== undefined && (typeof m.password !== 'string' || m.password.length > 200)) return null;
+      return { t: 'teach_create', ...(m.password !== undefined ? { password: m.password as string } : {}) };
+    case 'teach_join': {
+      const code = cleanCode(m.code);
+      return code && isId(m.key, 64) ? { t: 'teach_join', code, key: m.key } : null;
+    }
+    case 'teach_settings': {
+      const out: Extract<ClientMsg, { t: 'teach_settings' }> = { t: 'teach_settings' };
+      if (m.settings !== undefined) {
+        const s = parseSettings(m.settings);
+        if (!s) return null;
+        out.settings = s;
       }
-      if (m.teamCount !== undefined) {
-        if (!Number.isInteger(m.teamCount)) return null;
-        out.teamCount = m.teamCount as number;
+      if (m.subjects !== undefined) {
+        if (m.subjects === null) out.subjects = null;
+        else {
+          if (!Array.isArray(m.subjects) || m.subjects.length > 50) return null;
+          const subs = m.subjects.map((s) => cleanText(s, 80));
+          if (!subs.every((s): s is string => s !== null)) return null;
+          out.subjects = subs;
+        }
+      }
+      if (m.customOnly !== undefined) {
+        if (typeof m.customOnly !== 'boolean') return null;
+        out.customOnly = m.customOnly;
       }
       return out;
     }
-    case 'start':
-      return { t: 'start' };
+    case 'teach_add_q': {
+      const q = parseCustomQuestion(m.q);
+      return q ? { t: 'teach_add_q', q } : null;
+    }
+    case 'teach_del_q':
+      return isId(m.id) ? { t: 'teach_del_q', id: m.id } : null;
+    case 'teach_start':
+    case 'teach_stop':
+    case 'teach_shuffle':
+      return { t: m.t };
+    case 'teach_kick':
+      return isId(m.id) ? { t: 'teach_kick', id: m.id } : null;
+    case 'teach_team':
+      return isId(m.id) && Number.isInteger(m.team) ? { t: 'teach_team', id: m.id, team: m.team as number } : null;
     case 'difficulty':
       return m.difficulty === 1 || m.difficulty === 2 || m.difficulty === 3
         ? { t: 'difficulty', difficulty: m.difficulty as Difficulty }

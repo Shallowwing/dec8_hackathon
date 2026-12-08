@@ -126,6 +126,16 @@ button.primary:active:not(:disabled) { transform: translateY(2px); box-shadow: 0
   display: flex; align-items: center; gap: 16px; flex-wrap: wrap; background: var(--panel); border: 2px solid var(--edge);
   border-radius: 18px; padding: 12px 16px; box-shadow: 0 8px 22px var(--shadow);
 }
+.lobby-code { font-size: 15px; font-weight: 700; color: var(--muted); }
+.lobby-code b { font-family: var(--serif); font-size: 26px; letter-spacing: 0.12em; color: var(--ink); margin-left: 6px; }
+.lobby-mode { display: flex; gap: 8px; flex-wrap: wrap; }
+.lobby-mode span { background: rgba(245, 196, 107, 0.35); border-radius: 999px; padding: 5px 12px; font-size: 13px; font-weight: 700; }
+.code-input { text-transform: uppercase; letter-spacing: 0.15em; font-weight: 700; }
+.join-teacher { margin: 10px 0 0; font-size: 13px; }
+.join-teacher a { color: inherit; font-weight: 700; }
+.solo-list { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; align-items: flex-start; align-content: flex-start; align-self: start; grid-column: 1 / -1; list-style: none; padding: 12px 0 0; margin: 0; }
+.solo-list li { background: var(--panel); border: 2px solid var(--edge); border-radius: 999px; padding: 8px 18px; font-weight: 700; font-size: 18px; }
+.solo-list li.me { border-color: var(--ink); }
 .settings { display: flex; gap: 12px; align-items: end; flex-wrap: wrap; }
 .settings label { display: grid; gap: 4px; font-size: 12px; color: var(--muted); font-weight: 600; }
 .lobby-note { margin: 0; flex: 1; min-width: 180px; color: var(--muted); font-weight: 600; }

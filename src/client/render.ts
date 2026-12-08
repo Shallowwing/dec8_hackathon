@@ -2,7 +2,7 @@
 // Visual only. Positions, walls and shot lines come from the shared map and plan code,
 // so what is drawn matches what the server simulates.
 import { ABILITIES, type AbilityId } from '../shared/catalog';
-import { ARENA, BULLET, FOG_RADIUS, PLAYER, TEAMS } from '../shared/constants';
+import { ARENA, BULLET, FOG_RADIUS, PLAYER, teamDef } from '../shared/constants';
 import { WALLS, type Rect } from '../shared/map';
 import { segRect } from '../shared/physics';
 import { BULLET_RANGE, type Plan, type PlanPreview } from '../shared/plan';
@@ -56,7 +56,7 @@ const SERIF = '"Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif'
 /** Width of the stands drawn around the arena, in world units. */
 const STANDS = 70;
 
-export const teamColor = (t: number): string => TEAMS[t]?.color ?? '#ccc';
+export const teamColor = (t: number): string => teamDef(t).color;
 
 /** Fits the arena and its stands into the window, leaving room at the bottom and right for panels. */
 export function fitView(cw: number, ch: number, bottomPad = 0, rightPad = 0): View {

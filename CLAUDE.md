@@ -4,13 +4,13 @@ Guidance for Claude Code (and humans) working in this repo. Several people work 
 
 ## What this is
 
-Academic Arena: a multiplayer, turn-based, top-down team game. Each turn: **answer** forced curriculum questions (AP and score) → **plan** 5 beats of moves, shots and rolls in secret → **shoot**: all plans play out at once on the server. Blobs die in one hit; a kill gives +2 AP and +200 score, a correct answer +10 score. The round ends when one team is left, and the higher team score wins. Eliminated players enter a **support layer**: they keep answering for half AP into a shared team pool and spend it on blessings and curses. Design, economy numbers and the exploit list are in `docs/DESIGN.md`. Read it before touching gameplay.
+Academic Arena: a multiplayer, turn-based, top-down game for classrooms. A teacher creates a game on `/teacher.html` (code, mode, questions) and starts it; students join with the code. Many games run at once. Each turn: **answer** forced curriculum questions (AP and score) → **plan** 5 beats of moves, shots and rolls in secret → **shoot**: all plans play out at once on the server. Blobs die in one hit; a kill gives +2 AP and +200 score, a correct answer +10 score. The round ends when one team is left, and the higher team score wins. Eliminated players enter a **support layer**: they keep answering for half AP into a shared team pool and spend it on blessings and curses. Design, economy numbers and the exploit list are in `docs/DESIGN.md`. Read it before touching gameplay.
 
 ## Commands
 
 ```bash
 npm install
-npm run dev        # server :3001 (tsx watch) + Vite client :5173; admin page at /admin.html
+npm run dev        # server :3001 (tsx watch) + Vite client :5173; /teacher.html, /admin.html
 npm run check      # typecheck + tests. Must pass before every push/PR
 npm test           # vitest run (tests/**/*.test.ts)
 npm run build      # client into dist/client; `npm start` serves it on :3001
@@ -36,7 +36,9 @@ src/shared/       used by BOTH client and server; no Node or DOM APIs here
   physics.ts      circle/wall collision, segment tests
   map.ts          walls (cover) and spawns; the arena is point-symmetric
 src/server/
-  index.ts        HTTP + WebSocket + 30 Hz loop; rate limit; join handling
+  index.ts        HTTP + WebSocket + 30 Hz loop; rate limit; routes each connection as student or teacher
+  rooms/          GameRegistry (games by code), Game (one Room + its teacher + teacher messages),
+                  RoomQuestions (the teacher's subjects and own questions on top of the bank)
   net/validate.ts parses every client message (shape only); unknown/malformed → dropped
   net/http.ts     admin API (token) + static files in production
   game/Room.ts    wiring: routes messages, runs the turn stages (quiz → plan → exec), builds snapshots. Keep rules OUT of here
@@ -49,7 +51,7 @@ src/server/
   combat/         one input per tick → movement, firing, bullets, hits
   match/          team assignment
   round/          RoundManager (phases, turns, stage clock), decideOutcome, scoring (200/kill, 10/answer)
-src/client/       main.ts (screens, stages, HUD, leaderboard), planner.ts (plan editing), world.ts (interpolation),
+src/client/       main.ts (student: join by code, stages, HUD, leaderboard), teacher.ts (teacher page), planner.ts (plan editing), world.ts (interpolation),
                   render.ts (arena, plans, shots), quiz.ts, admin.ts
 questions/        verified question banks (JSON, committed)
 config/sources.json   which question sources load
@@ -59,6 +61,7 @@ tests/            vitest; helpers.ts has makeRoom()/liveRoom()/kill()
 
 ## Rules that must not be broken
 
+0. **Only the teacher runs a game.** Settings, start, stop, kick and teams are `teach_*` messages, accepted only from the connection that holds the game's key. Never give students a message that changes the game for everyone.
 1. **The server decides everything that matters.** AP, ammo, hits, score, answer correctness, cooldowns and pool balances change only on the server. The client sends *intent* (a plan, "buy X", "cast Y on Z", an answer) and draws what the server says. Never add a message that lets the client state an outcome.
 2. **Plans stay secret from enemies.** Only teammates receive `allyPlans`. Never put another team's plan in a snapshot.
 3. **Answers never leave the server before the player answers.** `IssuedQuestion` must not contain `answerIndex`, `acceptedAnswers`, `numeric` or `verified`. There is a test for this.
@@ -87,4 +90,4 @@ tests/            vitest; helpers.ts has makeRoom()/liveRoom()/kill()
 
 ## Known gaps / next steps
 
-See "Not built yet" in `docs/DESIGN.md`. Biggest ones: objectives (capture zones), reconnecting after a refresh, more than one room per server, and replacing the starter question bank with questions from the curriculum source your school designates.
+See "Not built yet" in `docs/DESIGN.md`. Biggest ones: objectives (capture zones), students reconnecting after a refresh, a projector view for the teacher, saving games across restarts, and replacing the starter question bank with questions from the curriculum source your school designates.

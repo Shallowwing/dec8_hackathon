@@ -141,3 +141,15 @@ export const TEAMS: readonly TeamDef[] = [
   { id: 2, name: 'Gold', color: '#F5C46B' },
   { id: 3, name: 'Lemon', color: '#FAEB95' },
 ];
+
+/**
+ * Any team's name and colour. Teams mode uses the four above. Solo mode gives
+ * every student a team of their own, so beyond four the colours are spread
+ * around the colour wheel (golden-angle steps keep neighbours distinct).
+ */
+export function teamDef(i: number): TeamDef {
+  return TEAMS[i] ?? { id: i, name: `Team ${i + 1}`, color: `hsl(${Math.round((i * 137.508) % 360)} 62% 58%)` };
+}
+
+/** Most students in one game. */
+export const MAX_PLAYERS = 16;

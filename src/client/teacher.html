@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Academic Arena · Teacher</title>
+    <link rel="stylesheet" href="./styles.css" />
+    <link rel="stylesheet" href="./teacher.css" />
+  </head>
+  <body class="teacher">
+    <!-- Before a game exists: create one -->
+    <section id="create" class="t-create">
+      <div class="card">
+        <h1>Academic Arena</h1>
+        <p class="tag">Teacher</p>
+        <p>Create a game, then give your class the code. You choose the questions and the game mode, and you start it.</p>
+        <form id="create-form">
+          <input id="create-password" type="password" class="hidden" placeholder="Teacher password" autocomplete="current-password" />
+          <button type="submit" class="primary">Create a game</button>
+        </form>
+        <p id="create-error" class="error"></p>
+      </div>
+    </section>
+
+    <!-- The game: code, setup, students, live dashboard -->
+    <main id="game-ui" class="t-main hidden">
+      <header class="t-head">
+        <div>
+          <h1>Academic Arena <span class="muted">· Teacher</span></h1>
+          <p id="t-status" class="t-status"></p>
+        </div>
+        <div class="t-code">
+          <span>Game code</span>
+          <b id="t-code"></b>
+          <button id="copy-link" type="button">Copy join link</button>
+        </div>
+      </header>
+
+      <!-- Live round -->
+      <section id="live" class="card t-live hidden">
+        <div class="t-live-head">
+          <h2 id="live-title"></h2>
+          <button id="stop" type="button" class="danger">Stop the game</button>
+        </div>
+        <div id="live-teams" class="t-teams"></div>
+        <table class="t-table">
+          <thead><tr><th>Student</th><th>Status</th><th>Score</th><th>Kills</th><th>Correct</th><th>Accuracy</th><th>AP</th></tr></thead>
+          <tbody id="live-rows"></tbody>
+        </table>
+      </section>
+
+      <div id="setup" class="t-grid">
+        <!-- Game mode -->
+        <section class="card">
+          <h2>Game</h2>
+          <div class="t-field">
+            <span>Mode</span>
+            <div class="seg" id="mode">
+              <button type="button" data-mode="teams">Teams</button>
+              <button type="button" data-mode="solo">Solo</button>
+            </div>
+            <small id="mode-help" class="muted"></small>
+          </div>
+          <label class="t-field" id="teams-field"><span>Teams</span>
+            <select id="team-count"><option value="2">2</option><option value="3">3</option><option value="4">4</option></select>
+          </label>
+          <label class="t-field"><span>Turns</span>
+            <select id="max-turns">
+              <option value="0">No limit (until one is left)</option>
+              <option value="5">5</option><option value="8">8</option><option value="12">12</option><option value="20">20</option>
+            </select>
+          </label>
+          <button id="start" type="button" class="primary t-start">Start the game</button>
+          <p id="start-note" class="muted t-note"></p>
+        </section>
+
+        <!-- Students -->
+        <section class="card">
+          <div class="t-row"><h2>Students <span id="student-count" class="muted"></span></h2>
+            <button id="shuffle" type="button">Shuffle teams</button></div>
+          <p id="students-empty" class="muted">Nobody has joined yet. Students go to this site and type the code.</p>
+          <div id="students"></div>
+        </section>
+
+        <!-- Questions -->
+        <section class="card t-questions">
+          <h2>Questions <span id="q-count" class="muted"></span></h2>
+          <div class="t-field">
+            <span>Subjects from the question bank</span>
+            <div id="subjects" class="checks"></div>
+            <small class="muted">None ticked = every subject.</small>
+          </div>
+          <label class="check"><input id="custom-only" type="checkbox" /> Only use my own questions</label>
+
+          <h3>Add your own question</h3>
+          <form id="q-form" class="q-form">
+            <div class="seg" id="q-type">
+              <button type="button" data-type="mcq" class="on">Multiple choice</button>
+              <button type="button" data-type="short">Short answer</button>
+            </div>
+            <textarea id="q-prompt" maxlength="500" rows="2" placeholder="Question, e.g. What is 7 × 8?" required></textarea>
+            <div id="q-choices" class="q-choices"></div>
+            <input id="q-accepted" class="hidden" maxlength="400" placeholder="Accepted answers, separated by commas (e.g. 56, fifty-six)" />
+            <div class="t-row">
+              <input id="q-subject" list="subject-list" maxlength="80" placeholder="Subject" required />
+              <datalist id="subject-list"></datalist>
+              <select id="q-diff"><option value="1">Easy</option><option value="2" selected>Medium</option><option value="3">Hard</option></select>
+              <button type="submit" class="primary">Add</button>
+            </div>
+            <p id="q-error" class="error"></p>
+          </form>
+          <ul id="custom-list" class="custom-list"></ul>
+        </section>
+      </div>
+
+      <!-- Last result -->
+      <section id="result" class="card hidden"></section>
+    </main>
+
+    <div id="toast" class="toast"></div>
+    <script type="module" src="./teacher.ts"></script>
+  </body>
+</html>

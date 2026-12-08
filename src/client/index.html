@@ -15,10 +15,12 @@
         <h1>Academic Arena</h1>
         <p class="tag">Knowledge earns power. Survival decides how you use it.</p>
         <form id="join-form">
+          <input id="join-code" class="code-input" maxlength="7" placeholder="Game code" autocomplete="off" autocapitalize="characters" spellcheck="false" required />
           <input id="join-name" maxlength="16" placeholder="Your name" autocomplete="off" required />
           <button type="submit" class="primary">Join</button>
         </form>
         <p id="join-error" class="error"></p>
+        <p class="muted join-teacher">Teacher? <a href="./teacher.html">Set up a game</a></p>
       </div>
     </section>
 
@@ -29,31 +31,15 @@
           <h2>Academic Arena</h2>
           <span id="bank-info" class="muted"></span>
         </div>
+        <div class="lobby-code">Code <b id="lobby-code"></b></div>
         <div class="lobby-count"><b id="lobby-count">0</b><span>players</span></div>
         <button id="info-btn" class="info-btn" type="button" aria-label="How to play" title="How to play">i</button>
       </header>
-      <p class="lobby-pick">Pick your team</p>
+      <p id="lobby-pick" class="lobby-pick">Pick your team</p>
       <div id="teams" class="teams"></div>
       <footer class="lobby-foot">
-        <div id="host-settings" class="settings">
-          <label>Turns
-            <select id="set-turns">
-              <option value="0">No limit</option>
-              <option value="5">5</option>
-              <option value="8">8</option>
-              <option value="12">12</option>
-            </select>
-          </label>
-          <label>Teams
-            <select id="set-teams">
-              <option value="2">2</option>
-              <option value="3">3</option>
-              <option value="4">4</option>
-            </select>
-          </label>
-        </div>
+        <div id="lobby-mode" class="lobby-mode"></div>
         <p id="lobby-note" class="lobby-note"></p>
-        <button id="start" class="primary start-btn">Start round</button>
       </footer>
     </section>
 

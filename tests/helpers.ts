@@ -124,7 +124,8 @@ export function liveRoom(perTeam = 2, questions?: Question[]): Harness & { red: 
     h.room.handle(id, { t: 'team', team: i % 2 });
     (i % 2 === 0 ? red : teal).push(id);
   }
-  h.room.handle('p0', { t: 'start' });
+  const refused = h.room.start();
+  if (refused) throw new Error(`round did not start: ${refused}`);
   h.ticks(ms2t(ROUND.countdownMs) + 1);
   if (h.room.round.phase !== 'live' || h.room.round.stage !== 'quiz') throw new Error('round did not start');
   return Object.assign(h, { red, teal });

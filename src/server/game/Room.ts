@@ -1,6 +1,7 @@
-// The Room ties the systems together: it receives validated messages, runs
-// the tick and the turn stages, and sends snapshots. Game rules live in the
-// modules it calls; keep this file as wiring.
+// The Room ties the systems together for one game: it receives validated
+// student messages, runs the tick and the turn stages, and sends snapshots.
+// The teacher runs it through configure/start/stop/kick/setTeam/shuffle (see
+// rooms/Game.ts). Game rules live in the modules it calls; keep this file as wiring.
 //
 // Every live turn: quiz (forced questions) → plan (secret plans, shop, casts)
 // → exec (all plans play out at once) → next turn.
@@ -8,11 +9,11 @@ import { ABILITIES, SHOP, type AbilityId } from '../../shared/catalog';
 import {
   DEATH_TRANSFER, FOG_RADIUS, KILL_AP, PLAYER, POOL_RULES, QUESTIONS, ROUND, SNAPSHOT_EVERY, TICK_RATE, TURN, ap, ms2t,
 } from '../../shared/constants';
-import { spawnPoint } from '../../shared/map';
+import { soloSpawn, spawnPoint } from '../../shared/map';
 import type { MoveMods } from '../../shared/movement';
 import { budgetPlan, emptyPlan, planInput } from '../../shared/plan';
 import type {
-  BankInfo, ClientMsg, EndMsg, GameEvent, PoolView, PubPlayer, ServerMsg, SnapMsg, Stage, YouView,
+  BankInfo, EndMsg, GameEvent, GameSettings, PoolView, PubPlayer, ServerMsg, SnapMsg, Stage, StudentMsg, YouView,
 } from '../../shared/protocol';
 import { AbilityManager, hasEffect } from '../abilities/AbilityManager';
 import { Combat } from '../combat/Combat';
@@ -26,7 +27,13 @@ import { playerScore, teamScores } from '../round/scoring';
 import { createPlayer, resetForRound, type PlayerState } from './types';
 
 export interface RoomOptions {
+  /** The code students join with. */
+  code?: string;
   send(playerId: string, msg: ServerMsg): void;
+  /** Whether the teacher has the game open (shown in the lobby). */
+  teacherOnline?: () => boolean;
+  /** Called with the final scores when a round ends (the teacher's dashboard keeps it). */
+  onRoundEnd?: (result: EndMsg) => void;
   eligibleQuestions(): readonly Question[];
   bankInfo(): BankInfo;
   nowMs?: () => number;
@@ -36,8 +43,9 @@ export interface RoomOptions {
 export class Room {
   readonly players = new Map<string, PlayerState>();
   tick = 0;
-  hostId: string | null = null;
-  settings = { maxTurns: TURN.defaultTurns as number, teamCount: 2 };
+  settings: GameSettings = { mode: 'teams', teamCount: 2, maxTurns: TURN.defaultTurns };
+  /** Teams in the current round. Solo: one per student, fixed at the start. */
+  roundTeams = 2;
 
   readonly round = new RoundManager();
   readonly economy = new Economy();
@@ -56,13 +64,24 @@ export class Room {
     return this.round.phase === 'live' ? this.round.stage : null;
   }
 
+  get code(): string {
+    return this.opts.code ?? '';
+  }
+
+  /** Teams that exist right now: in the lobby, what students can pick; in a round, the round's teams. */
+  get teamCount(): number {
+    if (this.round.phase !== 'lobby') return this.roundTeams;
+    return this.settings.mode === 'solo' ? 1 : this.settings.teamCount;
+  }
+
   // ---- membership -------------------------------------------------------
 
   addPlayer(id: string, name: string): void {
-    const p = createPlayer(id, name, pickTeam(this.connected(), this.settings.teamCount));
+    const p = createPlayer(id, name, pickTeam(this.connected(), this.teamCount));
+    // Someone joining mid-round waits for the next round on team 0's side of the lobby.
+    if (this.round.phase !== 'lobby') p.team = 0;
     this.players.set(id, p);
-    if (!this.hostId) this.hostId = id;
-    this.opts.send(id, { t: 'welcome', id, tickRate: TICK_RATE });
+    this.opts.send(id, { t: 'welcome', id, tickRate: TICK_RATE, code: this.code });
     this.broadcastLobby();
   }
 
@@ -76,7 +95,6 @@ export class Room {
     // Someone who leaves mid-round stays as an eliminated player until the
     // round ends, so their team still counts (and can lose by elimination).
     if (this.round.phase === 'lobby' || !p.inRound) this.players.delete(id);
-    if (this.hostId === id) this.hostId = this.connected()[0]?.id ?? null;
     this.broadcastLobby();
   }
 
@@ -86,30 +104,16 @@ export class Room {
 
   // ---- messages ---------------------------------------------------------
 
-  handle(id: string, msg: ClientMsg): void {
+  handle(id: string, msg: StudentMsg): void {
     const p = this.players.get(id);
     if (!p || !p.connected) return;
     switch (msg.t) {
       case 'team':
         if (this.round.phase !== 'lobby') return this.deny(p, 'team', 'round_in_progress');
-        if (msg.team < 0 || msg.team >= this.settings.teamCount) return this.deny(p, 'team', 'invalid_team');
+        if (this.settings.mode === 'solo') return this.deny(p, 'team', 'solo_mode');
+        if (msg.team < 0 || msg.team >= this.teamCount) return this.deny(p, 'team', 'invalid_team');
         p.team = msg.team;
         return this.broadcastLobby();
-      case 'settings':
-        if (id !== this.hostId) return this.deny(p, 'settings', 'host_only');
-        if (this.round.phase !== 'lobby') return this.deny(p, 'settings', 'round_in_progress');
-        if (msg.maxTurns !== undefined) {
-          // 0 = no turn limit.
-          this.settings.maxTurns =
-            msg.maxTurns <= 0 ? 0 : Math.min(TURN.maxTurns, Math.max(TURN.minTurns, Math.round(msg.maxTurns)));
-        }
-        if (msg.teamCount !== undefined) {
-          this.settings.teamCount = Math.min(ROUND.maxTeams, Math.max(ROUND.minTeams, Math.round(msg.teamCount)));
-          rebalance(this.connected(), this.settings.teamCount);
-        }
-        return this.broadcastLobby();
-      case 'start':
-        return this.startRound(p);
       case 'difficulty':
         p.difficulty = msg.difficulty;
         return;
@@ -139,20 +143,79 @@ export class Room {
     }
   }
 
-  // ---- round flow -------------------------------------------------------
+  // ---- teacher controls -------------------------------------------------
 
-  private startRound(p: PlayerState): void {
-    if (p.id !== this.hostId) return this.deny(p, 'start', 'host_only');
-    if (this.round.phase !== 'lobby') return this.deny(p, 'start', 'round_in_progress');
-    const check = canStart(this.players.values(), this.settings.teamCount);
-    if (!check.ok) return this.deny(p, 'start', check.reason);
-    if (this.opts.eligibleQuestions().length === 0) return this.deny(p, 'start', 'no_questions_loaded');
+  /** Changes the game's settings. Lobby only. Returns a reason when refused. */
+  configure(next: Partial<GameSettings>): string | null {
+    if (this.round.phase !== 'lobby') return 'round_in_progress';
+    if (next.maxTurns !== undefined) {
+      // 0 = no turn limit.
+      this.settings.maxTurns =
+        next.maxTurns <= 0 ? 0 : Math.min(TURN.maxTurns, Math.max(TURN.minTurns, Math.round(next.maxTurns)));
+    }
+    if (next.teamCount !== undefined) {
+      this.settings.teamCount = Math.min(ROUND.maxTeams, Math.max(ROUND.minTeams, Math.round(next.teamCount)));
+    }
+    if (next.mode !== undefined) this.settings.mode = next.mode;
+    // Move students off teams that no longer exist (solo: everyone waits on team 0).
+    rebalance(this.connected(), this.teamCount);
+    this.broadcastLobby();
+    return null;
+  }
 
-    const perTeam = new Map<number, number>();
-    for (const pl of this.connected()) {
-      const i = perTeam.get(pl.team) ?? 0;
-      perTeam.set(pl.team, i + 1);
-      resetForRound(pl, spawnPoint(pl.team, i));
+  /** Moves a student to another team. Lobby, teams mode only. */
+  setTeam(id: string, team: number): string | null {
+    const p = this.players.get(id);
+    if (!p?.connected) return 'no_such_player';
+    if (this.round.phase !== 'lobby') return 'round_in_progress';
+    if (this.settings.mode === 'solo') return 'solo_mode';
+    if (team < 0 || team >= this.teamCount) return 'invalid_team';
+    p.team = team;
+    this.broadcastLobby();
+    return null;
+  }
+
+  /** Deals students into teams at random, as evenly as possible. */
+  shuffle(): string | null {
+    if (this.round.phase !== 'lobby') return 'round_in_progress';
+    if (this.settings.mode === 'solo') return 'solo_mode';
+    const list = this.connected();
+    for (let i = list.length - 1; i > 0; i--) {
+      const j = Math.floor(this.rng() * (i + 1));
+      [list[i], list[j]] = [list[j], list[i]];
+    }
+    list.forEach((p, i) => (p.team = i % this.settings.teamCount));
+    this.broadcastLobby();
+    return null;
+  }
+
+  /** Starts a round. Returns a reason when it can't start. */
+  start(): string | null {
+    if (this.round.phase !== 'lobby') return 'round_in_progress';
+    const players = this.connected();
+    if (this.settings.mode === 'solo') {
+      if (players.length < 2) return 'need_two_players';
+    } else {
+      const check = canStart(players, this.settings.teamCount);
+      if (!check.ok) return check.reason;
+    }
+    if (this.opts.eligibleQuestions().length === 0) return 'no_questions';
+
+    if (this.settings.mode === 'solo') {
+      // Every student is their own team, spread around the arena's edge.
+      this.roundTeams = players.length;
+      players.forEach((pl, i) => {
+        pl.team = i;
+        resetForRound(pl, soloSpawn(i, players.length));
+      });
+    } else {
+      this.roundTeams = this.settings.teamCount;
+      const perTeam = new Map<number, number>();
+      for (const pl of players) {
+        const i = perTeam.get(pl.team) ?? 0;
+        perTeam.set(pl.team, i + 1);
+        resetForRound(pl, spawnPoint(pl.team, i));
+      }
     }
     this.economy.reset();
     this.abilities.reset();
@@ -161,6 +224,34 @@ export class Room {
     this.questions.resetRound();
     this.round.startCountdown(this.tick, this.settings.maxTurns);
     this.broadcastLobby();
+    return null;
+  }
+
+  /** Ends the round early and sends everyone back to the lobby. No result is kept. */
+  stop(): string | null {
+    if (this.round.phase === 'lobby') return 'not_running';
+    for (const c of this.questions.cancelAll()) this.opts.send(c.playerId, { t: 'q_cancel', issueId: c.issueId });
+    this.closeVotes('stopped by the teacher');
+    this.combat.reset();
+    this.round.toLobby(this.tick);
+    this.backToLobby();
+    return null;
+  }
+
+  private backToLobby(): void {
+    for (const p of [...this.players.values()]) {
+      if (!p.connected) this.players.delete(p.id);
+      p.inRound = false;
+      p.alive = false;
+    }
+    // Solo teams only last a round; teams mode keeps the teams students picked.
+    rebalance(this.connected(), this.teamCount);
+    if (this.settings.mode === 'solo') for (const p of this.connected()) p.team = 0;
+    this.broadcastLobby();
+  }
+
+  private rng(): number {
+    return (this.opts.rng ?? Math.random)();
   }
 
   private endRound(outcome: Outcome): void {
@@ -168,7 +259,7 @@ export class Room {
     for (const c of this.questions.cancelAll()) this.opts.send(c.playerId, { t: 'q_cancel', issueId: c.issueId });
     this.closeVotes('round over');
     this.combat.reset();
-    const teams = teamScores(this.players.values(), this.settings.teamCount);
+    const teams = teamScores(this.players.values(), this.teamCount);
     const msg: EndMsg = {
       t: 'end',
       winner: outcome.winner,
@@ -183,6 +274,7 @@ export class Room {
         })),
     };
     this.broadcast(msg);
+    this.opts.onRoundEnd?.(msg);
   }
 
   private eliminate(victim: PlayerState, killerId: string | null): void {
@@ -215,20 +307,13 @@ export class Room {
       this.beginStage('quiz');
       this.broadcastLobby();
     }
-    if (changed === 'lobby') {
-      for (const p of [...this.players.values()]) {
-        if (!p.connected) this.players.delete(p.id);
-        p.inRound = false;
-        p.alive = false;
-      }
-      this.broadcastLobby();
-    }
+    if (changed === 'lobby') this.backToLobby();
 
     if (this.round.phase === 'live') {
       this.updateStage();
       // A team can be wiped out at any time (shot, or everyone left): end at once.
       if (this.round.phase === 'live') {
-        const outcome = decideOutcome(teamScores(this.players.values(), this.settings.teamCount), false);
+        const outcome = decideOutcome(teamScores(this.players.values(), this.teamCount), false);
         if (outcome) this.endRound(outcome);
       }
     }
@@ -265,7 +350,7 @@ export class Room {
         this.combat.stepBullets(this.players, this.events);
         const over = this.round.stageOver(this.tick);
         const outcome = decideOutcome(
-          teamScores(this.players.values(), this.settings.teamCount),
+          teamScores(this.players.values(), this.teamCount),
           over && this.round.isLastTurn(),
         );
         if (outcome) return this.endRound(outcome);
@@ -389,7 +474,7 @@ export class Room {
 
   // ---- living shop ------------------------------------------------------
 
-  private onBuy(p: PlayerState, msg: Extract<ClientMsg, { t: 'buy' }>): void {
+  private onBuy(p: PlayerState, msg: Extract<StudentMsg, { t: 'buy' }>): void {
     if (this.stage !== 'quiz' && this.stage !== 'plan') return this.deny(p, 'buy', 'shop_closed');
     if (!p.inRound || !p.alive) return this.deny(p, 'buy', 'eliminated_players_cannot_buy');
     if (!this.economy.claimRequest(p.id, msg.reqId)) return; // duplicate: ignore silently
@@ -413,7 +498,7 @@ export class Room {
     return [...this.players.values()].filter((o) => o.team === team && o.inRound && !o.alive && o.connected);
   }
 
-  private onCast(p: PlayerState, msg: Extract<ClientMsg, { t: 'cast' }>): void {
+  private onCast(p: PlayerState, msg: Extract<StudentMsg, { t: 'cast' }>): void {
     if (this.stage !== 'quiz' && this.stage !== 'plan') return this.deny(p, 'cast', 'cast_closed');
     if (!this.economy.claimRequest(p.id, msg.reqId)) return;
     const pool = this.economy.pool(p.team);
@@ -499,8 +584,9 @@ export class Room {
   broadcastLobby(): void {
     this.broadcast({
       t: 'lobby',
+      code: this.code,
       phase: this.round.phase,
-      hostId: this.hostId,
+      teacherOnline: this.opts.teacherOnline?.() ?? false,
       players: this.connected().map((p) => ({ id: p.id, name: p.name, team: p.team, inRound: p.inRound })),
       settings: { ...this.settings },
       bank: this.opts.bankInfo(),
@@ -556,7 +642,7 @@ export class Room {
     const bullets = this.combat.bullets.map(
       (b) => [b.id, Math.round(b.x), Math.round(b.y), Math.round(b.vx), Math.round(b.vy), b.team, b.homing ? 1 : 0] as const,
     ) as SnapMsg['bullets'];
-    const teams = teamScores(this.players.values(), this.settings.teamCount);
+    const teams = teamScores(this.players.values(), this.teamCount);
     const ticksLeft = this.round.ticksLeft(this.tick);
     const stage = this.stage;
     const execTick = stage === 'exec' ? this.round.stageElapsed(this.tick) : 0;

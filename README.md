@@ -13,8 +13,10 @@ npm install
 npm run dev
 ```
 
-- Game: http://localhost:5173 (open it in two or more tabs or devices to play)
-- Admin: http://localhost:5173/admin.html, using the **admin token printed in the server console**
+- **Teacher:** http://localhost:5173/teacher.html: create a game, get a 5-letter code, pick the mode (teams or solo), the subjects and your own questions, then start it.
+- **Students:** http://localhost:5173: type the code and a name (or open the teacher's join link, `/?code=ABCDE`).
+- Admin: http://localhost:5173/admin.html, using the **admin token printed in the server console**. It controls the question sources for the whole server.
+- Many games can run at once, one per code. Set `TEACHER_PASSWORD` if only people with the password should be able to create games.
 - Teammates on the same Wi-Fi can join at `http://<your-ip>:5173`
 
 Production: `npm run build && npm start`, then open http://localhost:3001.

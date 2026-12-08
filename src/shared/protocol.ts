@@ -7,12 +7,44 @@ export type Phase = 'lobby' | 'countdown' | 'live' | 'ended';
 /** The three stages of every turn while the round is live. */
 export type Stage = 'quiz' | 'plan' | 'exec';
 export type Difficulty = 1 | 2 | 3;
+/** teams: 2-4 teams. solo: free-for-all, every student on their own. */
+export type GameMode = 'teams' | 'solo';
 
-export type ClientMsg =
-  | { t: 'join'; name: string }
+export interface GameSettings {
+  mode: GameMode;
+  /** Teams mode only. */
+  teamCount: number;
+  /** 0 = no limit. */
+  maxTurns: number;
+}
+
+/** A question a teacher writes for their own game. The server checks it like any other. */
+export interface CustomQuestionInput {
+  type: 'mcq' | 'short';
+  prompt: string;
+  /** mcq: 2-6 choices, `answerIndex` is the right one. */
+  choices?: string[];
+  answerIndex?: number;
+  /** short: any of these counts as right. */
+  accepted?: string[];
+  subject: string;
+  difficulty: Difficulty;
+}
+
+/** What the teacher sees of one of their custom questions (answers included: they wrote them). */
+export interface CustomQuestionView {
+  id: string;
+  type: 'mcq' | 'short';
+  prompt: string;
+  answer: string;
+  subject: string;
+  difficulty: Difficulty;
+}
+
+/** Student messages. A student joins a game by its code. */
+export type StudentMsg =
+  | { t: 'join'; name: string; code: string }
   | { t: 'team'; team: number }
-  | { t: 'settings'; maxTurns?: number; teamCount?: number }
-  | { t: 'start' }
   | { t: 'difficulty'; difficulty: Difficulty }
   | { t: 'q_ans'; issueId: string; choice?: number; text?: string }
   | { t: 'plan'; plan: Plan }
@@ -22,6 +54,21 @@ export type ClientMsg =
   | { t: 'vote'; voteId: string; yes: boolean }
   | { t: 'ping'; ts: number };
 
+/** Teacher messages. A teacher creates a game (or rejoins one with its key) and runs it. */
+export type TeacherMsg =
+  | { t: 'teach_create'; password?: string }
+  | { t: 'teach_join'; code: string; key: string }
+  | { t: 'teach_settings'; settings?: Partial<GameSettings>; subjects?: string[] | null; customOnly?: boolean }
+  | { t: 'teach_add_q'; q: CustomQuestionInput }
+  | { t: 'teach_del_q'; id: string }
+  | { t: 'teach_start' }
+  | { t: 'teach_stop' }
+  | { t: 'teach_kick'; id: string }
+  | { t: 'teach_team'; id: string; team: number }
+  | { t: 'teach_shuffle' };
+
+export type ClientMsg = StudentMsg | TeacherMsg;
+
 export interface BankInfo {
   count: number;
   subjects: string[];
@@ -30,11 +77,43 @@ export interface BankInfo {
 
 export interface LobbyMsg {
   t: 'lobby';
+  code: string;
   phase: Phase;
-  hostId: string | null;
+  /** The teacher has the game open. Only the teacher can start it. */
+  teacherOnline: boolean;
   players: Array<{ id: string; name: string; team: number; inRound: boolean }>;
-  settings: { maxTurns: number; teamCount: number };
+  settings: GameSettings;
   bank: BankInfo;
+}
+
+/** Everything the teacher's dashboard shows. Sent to the teacher only. */
+export interface TeacherStateMsg {
+  t: 'teach_state';
+  code: string;
+  phase: Phase;
+  stage: Stage | null;
+  turn: number;
+  /** Seconds left in the countdown, stage or end screen. */
+  secondsLeft: number;
+  settings: GameSettings;
+  /** Teams the current round is played with (solo: one per student). */
+  roundTeams: number;
+  players: Array<{
+    id: string; name: string; team: number; connected: boolean; inRound: boolean; alive: boolean;
+    score: number; kills: number; correct: number; wrong: number; ap: number;
+  }>;
+  teams: TeamView[];
+  questions: {
+    /** Subjects the server's question bank has, to choose from. */
+    available: string[];
+    /** null = every subject. */
+    subjects: string[] | null;
+    customOnly: boolean;
+    custom: CustomQuestionView[];
+    /** Questions this game will draw from with the current choices. */
+    count: number;
+  };
+  lastResult: EndMsg | null;
 }
 
 /** What everyone can see about a player. */
@@ -169,7 +248,10 @@ export interface EndMsg {
 }
 
 export type ServerMsg =
-  | { t: 'welcome'; id: string; tickRate: number }
+  | { t: 'welcome'; id: string; tickRate: number; code: string }
+  /** You are this game's teacher. Keep `key` to rejoin it after a refresh. */
+  | { t: 'teacher'; code: string; key: string }
+  | TeacherStateMsg
   | LobbyMsg
   | SnapMsg
   | { t: 'ev'; list: GameEvent[] }

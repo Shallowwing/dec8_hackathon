@@ -4,6 +4,16 @@
 
 All numbers below live in `src/shared/constants.ts` and `src/shared/catalog.ts`. If you change one there, change it here too.
 
+## Games, codes and the teacher
+
+- A **teacher** opens `/teacher.html` and creates a game. The server gives it a **5-character code** (no 0/O/1/I/L, so it's easy to read off a board) and the teacher a secret key, kept in their browser so a refresh rejoins the same game.
+- **Students** join with the code and a name. Up to 16 students per game; up to 100 games per server at once. A game with nobody in it (no teacher, no students) is removed after 30 minutes.
+- **Only the teacher** chooses the settings and starts or stops a round. There is no student host.
+- **Modes:** *Teams* (2-4 teams; students pick a team, or the teacher moves or shuffles them) or *Solo* (everyone for themselves: each student is their own team, spread evenly around the arena's edge; the highest score wins when one student is left).
+- **Questions:** the teacher picks subjects from the server's bank (which the admin page filters first), and can write their own multiple-choice or short-answer questions. Teacher questions go through the same `verifyQuestion()` as every other question, are marked as verified by the teacher, and exist only in that game. "Only use my own questions" turns the bank off.
+- **Dashboard:** during a round the teacher sees the stage, the timer and every student's score, kills, answers and accuracy, and can stop the round. The last round's results stay on the page.
+- Optional `TEACHER_PASSWORD` (env var): when set, creating a game needs it.
+
 ## A round
 
 Teams of blobs spawn on opposite sides of a symmetric arena. **Every blob dies in one hit.** The round is a series of turns, and every turn has three stages:
@@ -109,6 +119,9 @@ Casting is allowed during the answer and plan stages. Every effect lasts until t
 | Dead players acting | Dead players can't plan or buy | `Room` |
 | Living players casting | `only_eliminated_players_can_cast` | `AbilityManager.validate` |
 | Seeing through Fog | Hidden enemies are never sent to a fogged player | `Room.sendSnapshots` |
+| Students starting or changing a game | No student message can do it; only the teacher's connection (checked by key) can | `rooms/Game.ts`, `index.ts` |
+| Guessing a teacher's key to take over a game | 18 random bytes, compared in constant time | `Game.keyMatches` |
+| Joining someone else's game by guessing codes | 31^5 ≈ 29 million codes, messages are rate-limited, and the teacher can remove anyone | `GameRegistry`, `Game` |
 | Leaving to deny a kill | A leaver counts as eliminated until the round ends | `Room.removePlayer` |
 | Message flooding | Size-capped and rate-limited (60 msg/s) | `index.ts` |
 | Wrong answers in the bank | Every question needs `source` and `verified`; invalid ones are rejected with reasons | `questions/verify.ts` |
@@ -121,6 +134,7 @@ Casting is allowed during the answer and plan stages. Every effect lasts until t
 
 ## Not built yet (ideas, not promises)
 
-- Free-for-all mode (every blob on its own team).
 - Objectives (capture zones).
-- Reconnecting after a refresh, and more than one room per server.
+- Students reconnecting to their game after a refresh (teachers already can).
+- A spectator view of the arena for the teacher to put on a projector.
+- Saving games and teacher questions across server restarts (everything is in memory now).

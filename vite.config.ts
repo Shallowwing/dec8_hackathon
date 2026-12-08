@@ -10,7 +10,11 @@ export default defineConfig({
     outDir: r('./dist/client'),
     emptyOutDir: true,
     rollupOptions: {
-      input: { main: r('./src/client/index.html'), admin: r('./src/client/admin.html') },
+      input: {
+        main: r('./src/client/index.html'),
+        teacher: r('./src/client/teacher.html'),
+        admin: r('./src/client/admin.html'),
+      },
     },
   },
   server: {

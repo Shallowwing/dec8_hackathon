@@ -37,7 +37,7 @@ describe('message validation', () => {
   });
 
   it('cleans player names', () => {
-    expect(parseClientMsg('{"t":"join","name":"  Ann\\u0000ie  "}')).toEqual({ t: 'join', name: 'Annie' });
-    expect(parseClientMsg('{"t":"join","name":"   "}')).toBeNull();
+    expect(parseClientMsg('{"t":"join","name":"  Ann\\u0000ie  ","code":"ABCDE"}')).toEqual({ t: 'join', name: 'Annie', code: 'ABCDE' });
+    expect(parseClientMsg('{"t":"join","name":"   ","code":"ABCDE"}')).toBeNull();
   });
 });
