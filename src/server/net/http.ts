@@ -90,7 +90,13 @@ export function createHttpHandler(opts: { admin: QuestionAdmin; adminToken: stri
     try {
       const s = await stat(file);
       if (!s.isFile()) throw new Error('not a file');
-      res.writeHead(200, { 'content-type': TYPES[extname(file)] ?? 'application/octet-stream' });
+      // Built assets have a content hash in their name, so they can be cached forever.
+      // The HTML pages must always be re-fetched, or browsers keep showing an old UI after a deploy.
+      const hashed = rel.startsWith('assets/');
+      res.writeHead(200, {
+        'content-type': TYPES[extname(file)] ?? 'application/octet-stream',
+        'cache-control': hashed ? 'public, max-age=31536000, immutable' : 'no-cache',
+      });
       createReadStream(file).pipe(res);
     } catch {
       res.writeHead(404, { 'content-type': 'text/plain' });
