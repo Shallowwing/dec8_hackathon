@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Academic Arena</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <canvas id="game"></canvas>
+
+    <!-- Join -->
+    <section id="join" class="screen">
+      <div class="card join-card">
+        <h1>Academic Arena</h1>
+        <p class="tag">Knowledge earns power. Survival decides how you use it.</p>
+        <form id="join-form">
+          <input id="join-name" maxlength="16" placeholder="Your name" autocomplete="off" required />
+          <button type="submit" class="primary">Join</button>
+        </form>
+        <p id="join-error" class="error"></p>
+      </div>
+    </section>
+
+    <!-- Lobby -->
+    <section id="lobby" class="screen hidden">
+      <div class="card lobby-card">
+        <header class="lobby-head">
+          <h2>Lobby</h2>
+          <span id="bank-info" class="muted"></span>
+        </header>
+        <div id="teams" class="teams"></div>
+        <div id="host-settings" class="settings">
+          <label>Turns
+            <select id="set-turns">
+              <option value="0">No limit</option>
+              <option value="5">5</option>
+              <option value="8">8</option>
+              <option value="12">12</option>
+            </select>
+          </label>
+          <label>Teams
+            <select id="set-teams">
+              <option value="2">2</option>
+              <option value="3">3</option>
+              <option value="4">4</option>
+            </select>
+          </label>
+          <button id="start" class="primary">Start round</button>
+        </div>
+        <p id="lobby-note" class="muted"></p>
+        <details class="howto" open>
+          <summary>How a turn works</summary>
+          <ol>
+            <li><b>Answer</b> (20 s). Questions keep coming; answer as many as you can. Right answers give AP. A wrong answer costs you 3 seconds.</li>
+            <li><b>Plan</b> (25 s). Spend AP on ammo and heals, then plan 5 beats. Each beat: <b>left-click</b> to move there, <b>right-click</b> to shoot at a spot, <b>Space</b> to roll (dodges bullets). Your teammates see your plan; enemies don't.</li>
+            <li><b>Shoot</b>. Every plan plays out at the same time. Predict where the enemy will be.</li>
+          </ol>
+          <p>Every blob dies in <b>one hit</b>. A kill gives you <b>+2 AP</b> and <b>+200 score</b>; a right answer gives <b>+10 score</b>. Once you're out you keep answering for your team's pool and cast blessings and curses. The game ends when only one team is left, and <b>the team with the higher score wins</b>.</p>
+        </details>
+      </div>
+    </section>
+
+    <!-- Shown to everyone in a live round -->
+    <div id="topbar" class="topbar hidden"></div>
+    <div id="board" class="board hidden"></div>
+    <div id="feed" class="feed"></div>
+    <div id="banner" class="banner"></div>
+
+    <!-- Answer stage header (living and dead) -->
+    <div id="quizhead" class="quizhead hidden"></div>
+
+    <!-- Question card: centred while alive, inside the support panel when dead -->
+    <div id="quiz" class="quiz hidden"></div>
+
+    <!-- Living player HUD -->
+    <section id="hud" class="hidden">
+      <div class="vitals">
+        <div class="stat score"><span class="label">Score</span><b id="score-num"></b></div>
+        <div class="stat"><span class="label">Ammo</span><b id="ammo-num"></b></div>
+        <div class="stat ap"><span class="label">AP</span><b id="ap-num"></b><span id="ap-cap" class="muted"></span></div>
+        <div id="my-fx" class="my-fx"></div>
+      </div>
+      <div id="planbar" class="planbar hidden">
+        <div id="beats" class="beats"></div>
+        <div class="planhelp">
+          <span><kbd>Left-click</kbd> move &amp; next beat</span>
+          <span><kbd>Right-click</kbd> shoot</span>
+          <span><kbd>Space</kbd> roll</span>
+          <span><kbd>Tab</kbd> stay &amp; next</span>
+          <span><kbd>1</kbd>–<kbd>5</kbd> pick beat</span>
+          <span><kbd>Backspace</kbd> clear beat</span>
+        </div>
+        <div class="planrow">
+          <div id="shop" class="shop"></div>
+          <button id="ready" class="primary ready">Ready <kbd>Enter</kbd></button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Support layer, eliminated players -->
+    <section id="dead" class="hidden">
+      <div class="dead-banner">SUPPORT LAYER <span>you're out, your answers still count</span></div>
+      <aside class="dead-panel">
+        <div class="pool">
+          <span class="label">Team pool</span>
+          <b id="pool-balance"></b>
+          <span id="pool-avail" class="muted"></span>
+        </div>
+        <div id="pool-contrib" class="contrib"></div>
+        <div id="vote" class="vote hidden"></div>
+        <h3>Blessings <span class="muted">allies</span></h3>
+        <div id="blessings" class="abilities"></div>
+        <h3>Curses <span class="muted">enemies</span></h3>
+        <div id="curses" class="abilities"></div>
+        <p id="cast-hint" class="hint"></p>
+        <div id="dead-quiz-slot"></div>
+      </aside>
+    </section>
+
+    <!-- Countdown / end -->
+    <section id="center" class="center hidden"></section>
+    <section id="end" class="screen hidden"><div class="card end-card" id="end-card"></div></section>
+
+    <div id="toast" class="toast"></div>
+    <script type="module" src="./main.ts"></script>
+  </body>
+</html>

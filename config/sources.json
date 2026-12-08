@@ -1,0 +1,23 @@
+{
+  "sources": [
+    {
+      "id": "starter",
+      "kind": "bank",
+      "name": "Academic Arena starter bank",
+      "file": "questions/starter.json"
+    },
+    {
+      "id": "imported",
+      "kind": "imported",
+      "name": "Imported by admin",
+      "file": "data/imported.json"
+    },
+    {
+      "id": "example-api",
+      "kind": "http",
+      "name": "Example approved question API (disabled)",
+      "url": "https://example.org/questions.json",
+      "enabled": false
+    }
+  ]
+}

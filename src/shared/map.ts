@@ -1,0 +1,40 @@
+import { ARENA } from './constants';
+
+export interface Rect {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+}
+
+// One half of the arena. The other half is a 180° rotation, so neither side
+// has an advantage.
+const HALF: Rect[] = [
+  { x: 300, y: 170, w: 40, h: 220 },
+  { x: 300, y: 610, w: 200, h: 40 },
+  { x: 540, y: 300, w: 64, h: 64 },
+  { x: 560, y: 760, w: 64, h: 64 },
+  { x: 650, y: 130, w: 300, h: 30 },
+  { x: 170, y: 460, w: 30, h: 80 },
+];
+const CENTER: Rect[] = [{ x: 760, y: 420, w: 80, h: 160 }];
+
+const rotate = (r: Rect): Rect => ({ x: ARENA.w - r.x - r.w, y: ARENA.h - r.y - r.h, w: r.w, h: r.h });
+
+/** Walls block movement and bullets. They are the arena's cover. */
+export const WALLS: readonly Rect[] = [...CENTER, ...HALF, ...HALF.map(rotate)];
+
+const SPAWNS: Array<Array<[number, number]>> = [
+  [[80, 500], [80, 380], [80, 620], [80, 260], [80, 740]],
+  [[1520, 500], [1520, 620], [1520, 380], [1520, 740], [1520, 260]],
+  [[800, 60], [620, 60], [980, 60], [440, 60], [1160, 60]],
+  [[800, 940], [980, 940], [620, 940], [1160, 940], [440, 940]],
+];
+
+export function spawnPoint(team: number, index: number): { x: number; y: number } {
+  const list = SPAWNS[team % SPAWNS.length];
+  const [x, y] = list[index % list.length];
+  // Extra players beyond the list get nudged so they don't stack.
+  const ring = Math.floor(index / list.length);
+  return { x: x + (team === 0 ? ring * 40 : team === 1 ? -ring * 40 : 0), y };
+}

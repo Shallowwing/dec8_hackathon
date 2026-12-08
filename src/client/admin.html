@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Academic Arena · Admin</title>
+    <link rel="stylesheet" href="./styles.css" />
+    <style>
+      html, body { overflow: auto; }
+      main { max-width: 860px; margin: 32px auto; padding: 0 16px 60px; display: grid; gap: 16px; }
+      .card { width: auto; }
+      .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+      .checks { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 6px 0 10px; }
+      .checks label { display: flex; gap: 6px; align-items: center; font-size: 14px; }
+      table { width: 100%; border-collapse: collapse; font-size: 14px; }
+      th { text-align: left; color: var(--muted); font-weight: 500; font-size: 12px; padding: 4px; }
+      td { border-top: 1px solid var(--line); padding: 5px 4px; vertical-align: top; }
+      textarea { width: 100%; min-height: 160px; font: 13px ui-monospace, Consolas, monospace; color: var(--text); background: #20242d; border: 1px solid var(--line); border-radius: 8px; padding: 10px; }
+      .ok { color: var(--teal); }
+      .err { color: var(--red); }
+      code { background: #20242d; padding: 1px 5px; border-radius: 4px; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <div class="card">
+        <h1>Admin</h1>
+        <p class="muted">Choose where questions come from. The token is printed in the game server's console when it starts (or set <code>ADMIN_TOKEN</code>).</p>
+        <form id="login" class="row">
+          <input id="token" type="password" placeholder="Admin token" autocomplete="off" />
+          <button class="primary">Connect</button>
+          <span id="login-msg" class="err"></span>
+        </form>
+      </div>
+
+      <div id="panel" class="hidden" style="display: contents">
+        <div class="card">
+          <h2>Designated source</h2>
+          <p class="muted">Rounds only draw from what you tick here. Nothing ticked means everything loaded.</p>
+          <h3>Sources</h3>
+          <div id="src-checks" class="checks"></div>
+          <h3>Curriculum</h3>
+          <select id="curriculum"></select>
+          <h3>Subjects</h3>
+          <div id="subj-checks" class="checks"></div>
+          <div class="row">
+            <button id="save" class="primary">Save</button>
+            <button id="reload">Reload sources</button>
+            <span id="save-msg" class="muted"></span>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Loaded</h2>
+          <div id="sources"></div>
+          <div id="eligible" class="muted" style="margin-top: 10px"></div>
+          <div id="config-errors" class="err"></div>
+        </div>
+
+        <div class="card">
+          <h2>Import verified questions</h2>
+          <p class="muted">
+            Paste JSON in the schema from <code>docs/question-schema.md</code>. Each question must say where it came from
+            (<code>source</code>) and who checked the answer (<code>verified</code>). Invalid questions are rejected with reasons; nothing is guessed.
+          </p>
+          <textarea id="import-text" placeholder='{ "questions": [ ... ] }'></textarea>
+          <div class="row" style="margin-top: 8px">
+            <button id="import" class="primary">Import</button>
+            <span id="import-msg"></span>
+          </div>
+          <div id="import-errors"></div>
+        </div>
+
+        <div class="card">
+          <h2>Rejected while loading</h2>
+          <div id="rejected" class="muted"></div>
+        </div>
+      </div>
+    </main>
+    <script type="module" src="./admin.ts"></script>
+  </body>
+</html>

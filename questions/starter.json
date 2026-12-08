@@ -1,0 +1,1748 @@
+{
+ "questions": [
+  {
+   "id": "m-frac-1",
+   "type": "mcq",
+   "prompt": "What is 1/2 + 1/4?",
+   "choices": [
+    "3/4",
+    "2/6",
+    "1/6",
+    "2/4"
+   ],
+   "answerIndex": 0,
+   "subject": "Maths",
+   "topic": "Fractions",
+   "curriculum": "General KS3 (ages 11-14)",
+   "difficulty": 1,
+   "source": {
+    "name": "Academic Arena starter bank",
+    "reference": "Written and answer-checked by the project team. Replace with a curriculum source before classroom use."
+   },
+   "verified": {
+    "by": "Academic Arena team",
+    "at": "2026-12-08"
+   },
+   "explanation": "1/2 = 2/4, and 2/4 + 1/4 = 3/4."
+  },
+  {
+   "id": "m-frac-2",
+   "type": "mcq",
+   "prompt": "What is 2/3 of 45?",
+   "choices": [
+    "30",
+    "15",
+    "27",
+    "35"
+   ],
+   "answerIndex": 0,
+   "subject": "Maths",
+   "topic": "Fractions",
+   "curriculum": "General KS3 (ages 11-14)",
+   "difficulty": 2,
+   "source": {
+    "name": "Academic Arena starter bank",
+    "reference": "Written and answer-checked by the project team. Replace with a curriculum source before classroom use."
+   },
+   "verified": {
+    "by": "Academic Arena team",
+    "at": "2026-12-08"
+   },
+   "explanation": "45 / 3 = 15, and 15 x 2 = 30."
+  },
+  {
+   "id": "m-pct-1",
+   "type": "mcq",
+   "prompt": "What is 10% of 250?",
+   "choices": [
+    "25",
+    "2.5",
+    "10",
+    "50"
+   ],
+   "answerIndex": 0,
+   "subject": "Maths",
+   "topic": "Percentages",
+   "curriculum": "General KS3 (ages 11-14)",
+   "difficulty": 1,
+   "source": {
+    "name": "Academic Arena starter bank",
+    "reference": "Written and answer-checked by the project team. Replace with a curriculum source before classroom use."
+   },
+   "verified": {
+    "by": "Academic Arena team",
+    "at": "2026-12-08"
+   }
+  },
+  {
+   "id": "m-pct-2",
+   "type": "mcq",
+   "prompt": "A jacket costs 80. It is reduced by 25%. What is the new price?",
+   "choices": [
+    "60",
+    "55",
+    "20",
+    "75"
+   ],
+   "answerIndex": 0,
+   "subject": "Maths",
+   "topic": "Percentages",
+   "curriculum": "General KS3 (ages 11-14)",
+   "difficulty": 2,
+   "source": {
+    "name": "Academic Arena starter bank",
+    "reference": "Written and answer-checked by the project team. Replace with a curriculum source before classroom use."
+   },
+   "verified": {
+    "by": "Academic Arena team",
+    "at": "2026-12-08"
+   },
+   "explanation": "25% of 80 is 20, and 80 - 20 = 60."
+  },
+  {
+   "id": "m-neg-1",
+   "type": "mcq",
+   "prompt": "What is -7 + 3?",
+   "choices": [
+    "-4",
+    "4",
+    "-10",
+    "10"
+   ],
+   "answerIndex": 0,
+   "subject": "Maths",
+   "topic": "Negative numbers",
+   "curriculum": "General KS3 (ages 11-14)",
+   "difficulty": 1,
+   "source": {
+    "name": "Academic Arena starter bank",
+    "reference": "Written and answer-checked by the project team. Replace with a curriculum source before classroom use."
+   },
+   "verified": {
+    "by": "Academic Arena team",
+    "at": "2026-12-08"
+   }
+  },
+  {
+   "id": "m-neg-2",
+   "type": "mcq",
+   "prompt": "What is (-6) x (-4)?",
+   "choices": [
+    "24",
+    "-24",
+    "-10",
+    "10"
+   ],
+   "answerIndex": 0,
+   "subject": "Maths",
+   "topic": "Negative numbers",
+   "curriculum": "General KS3 (ages 11-14)",
+   "difficulty": 2,
+   "source": {
+    "name": "Academic Arena starter bank",
+    "reference": "Written and answer-checked by the project team. Replace with a curriculum source before classroom use."
+   },
+   "verified": {
+    "by": "Academic Arena team",
+    "at": "2026-12-08"
+   },
+   "explanation": "A negative times a negative is positive."
+  },
+  {
+   "id": "m-alg-1",
+   "type": "mcq",
+   "prompt": "Solve: x + 9 = 15",
+   "choices": [
+    "6",
+    "24",
+    "9",
+    "5"
+   ],
+   "answerIndex": 0,
+   "subject": "Maths",
+   "topic": "Algebra",
+   "curriculum": "General KS3 (ages 11-14)",
+   "difficulty": 1,
+   "source": {
+    "name": "Academic Arena starter bank",
+    "reference": "Written and answer-checked by the project team. Replace with a curriculum source before classroom use."
+   },
+   "verified": {
+    "by": "Academic Arena team",
+    "at": "2026-12-08"
+   }
+  },
+  {
+   "id": "m-alg-2",
+   "type": "mcq",
+   "prompt": "Solve: 3x - 5 = 16",
+   "choices": [
+    "7",
+    "3",
+    "11/3",
+    "21"
+   ],
+   "answerIndex": 0,
+   "subject": "Maths",
+   "topic": "Algebra",
+   "curriculum": "General KS3 (ages 11-14)",
+   "difficulty": 2,
+   "source": {
+    "name": "Academic Arena starter bank",
+    "reference": "Written and answer-checked by the project team. Replace with a curriculum source before classroom use."
+   },
+   "verified": {
+    "by": "Academic Arena team",
+    "at": "2026-12-08"
+   },
+   "explanation": "3x = 21, so x = 7."
+  },
+  {
+   "id": "m-alg-3",
+   "type": "mcq",
+   "prompt": "Expand and simplify: (x + 3)(x - 2)",
+   "choices": [
+    "x² + x - 6",
+    "x² - x - 6",
+    "x² + 5x - 6",
+    "x² - 6"
+   ],
+   "answerIndex": 0,
+   "subject": "Maths",
+   "topic": "Algebra",
+   "curriculum": "General KS3 (ages 11-14)",
+   "difficulty": 3,
+   "source": {
+    "name": "Academic Arena starter bank",
+    "reference": "Written and answer-checked by the project team. Replace with a curriculum source before classroom use."
+   },
+   "verified": {
+    "by": "Academic Arena team",
+    "at": "2026-12-08"
+   },
+   "explanation": "x² - 2x + 3x - 6 = x² + x - 6."
+  },
+  {
+   "id": "m-geo-1",
+   "type": "mcq",
+   "prompt": "The angles in a triangle add up to how many degrees?",
+   "choices": [
+    "180",
+    "360",
+    "90",
+    "270"
+   ],
+   "answerIndex": 0,
+   "subject": "Maths",
+   "topic": "Angles",
+   "curriculum": "General KS3 (ages 11-14)",
+   "difficulty": 1,
+   "source": {
+    "name": "Academic Arena starter bank",
+    "reference": "Written and answer-checked by the project team. Replace with a curriculum source before classroom use."
+   },
+   "verified": {
+    "by": "Academic Arena team",
+    "at": "2026-12-08"
+   }
+  },
+  {
+   "id": "m-geo-2",
+   "type": "mcq",
+   "prompt": "What do the interior angles of a quadrilateral add up to?",
+   "choices": [
+    "360°",
+    "180°",
+    "540°",
+    "720°"
+   ],
+   "answerIndex": 0,
+   "subject": "Maths",
+   "topic": "Angles",
+   "curriculum": "General KS3 (ages 11-14)",
+   "difficulty": 2,
+   "source": {
+    "name": "Academic Arena starter bank",
+    "reference": "Written and answer-checked by the project team. Replace with a curriculum source before classroom use."
+   },
+   "verified": {
+    "by": "Academic Arena team",
+    "at": "2026-12-08"
+   }
+  },
+  {
+   "id": "m-geo-3",
+   "type": "mcq",
+   "prompt": "What is the size of each interior angle of a regular hexagon?",
+   "choices": [
+    "120°",
+    "108°",
+    "135°",
+    "60°"
+   ],
+   "answerIndex": 0,
+   "subject": "Maths",
+   "topic": "Angles",
+   "curriculum": "General KS3 (ages 11-14)",
+   "difficulty": 3,
+   "source": {
+    "name": "Academic Arena starter bank",
+    "reference": "Written and answer-checked by the project team. Replace with a curriculum source before classroom use."
+   },
+   "verified": {
+    "by": "Academic Arena team",
+    "at": "2026-12-08"
+   },
+   "explanation": "The angles add up to (6 - 2) x 180 = 720, and 720 / 6 = 120."
+  },
+  {
+   "id": "m-area-1",
+   "type": "mcq",
+   "prompt": "What is the area of a rectangle 7 cm long and 4 cm wide?",
+   "choices": [
+    "28 cm²",
+    "22 cm²",
+    "11 cm²",
+    "14 cm²"
+   ],
+   "answerIndex": 0,
+   "subject": "Maths",
+   "topic": "Area",
+   "curriculum": "General KS3 (ages 11-14)",
+   "difficulty": 1,
+   "source": {
+    "name": "Academic Arena starter bank",
+    "reference": "Written and answer-checked by the project team. Replace with a curriculum source before classroom use."
+   },
+   "verified": {
+    "by": "Academic Arena team",
+    "at": "2026-12-08"
+   }
+  },
+  {
+   "id": "m-area-2",
+   "type": "mcq",
+   "prompt": "What is the area of a triangle with base 10 cm and height 6 cm?",
+   "choices": [
+    "30 cm²",
+    "60 cm²",
+    "16 cm²",
+    "36 cm²"
+   ],
+   "answerIndex": 0,
+   "subject": "Maths",
+   "topic": "Area",
+   "curriculum": "General KS3 (ages 11-14)",
+   "difficulty": 2,
+   "source": {
+    "name": "Academic Arena starter bank",
+    "reference": "Written and answer-checked by the project team. Replace with a curriculum source before classroom use."
+   },
+   "verified": {
+    "by": "Academic Arena team",
+    "at": "2026-12-08"
+   },
+   "explanation": "Area = base x height / 2."
+  },
+  {
+   "id": "m-pyth-1",
+   "type": "mcq",
+   "prompt": "A right-angled triangle has shorter sides 6 and 8. How long is the hypotenuse?",
+   "choices": [
+    "10",
+    "14",
+    "12",
+    "48"
+   ],
+   "answerIndex": 0,
+   "subject": "Maths",
+   "topic": "Pythagoras",
+   "curriculum": "General KS3 (ages 11-14)",
+   "difficulty": 3,
+   "source": {
+    "name": "Academic Arena starter bank",
+    "reference": "Written and answer-checked by the project team. Replace with a curriculum source before classroom use."
+   },
+   "verified": {
+    "by": "Academic Arena team",
+    "at": "2026-12-08"
+   },
+   "explanation": "6² + 8² = 36 + 64 = 100, and √100 = 10."
+  },
+  {
+   "id": "m-prime-1",
+   "type": "mcq",
+   "prompt": "Which of these is a prime number?",
+   "choices": [
+    "13",
+    "15",
+    "21",
+    "27"
+   ],
+   "answerIndex": 0,
+   "subject": "Maths",
+   "topic": "Number",
+   "curriculum": "General KS3 (ages 11-14)",
+   "difficulty": 1,
+   "source": {
+    "name": "Academic Arena starter bank",
+    "reference": "Written and answer-checked by the project team. Replace with a curriculum source before classroom use."
+   },
+   "verified": {
+    "by": "Academic Arena team",
+    "at": "2026-12-08"
+   }
+  },
+  {
+   "id": "m-prime-2",
+   "type": "mcq",
+   "prompt": "What is the highest common factor of 24 and 36?",
+   "choices": [
+    "12",
+    "6",
+    "72",
+    "4"
+   ],
+   "answerIndex": 0,
+   "subject": "Maths",
+   "topic": "Number",
+   "curriculum": "General KS3 (ages 11-14)",
+   "difficulty": 2,
+   "source": {
+    "name": "Academic Arena starter bank",
+    "reference": "Written and answer-checked by the project team. Replace with a curriculum source before classroom use."
+   },
+   "verified": {
+    "by": "Academic Arena team",
+    "at": "2026-12-08"
+   }
+  },
+  {
+   "id": "m-pow-1",
+   "type": "mcq",
+   "prompt": "What is 2 to the power of 5?",
+   "choices": [
+    "32",
+    "10",
+    "25",
+    "16"
+   ],
+   "answerIndex": 0,
+   "subject": "Maths",
+   "topic": "Powers",
+   "curriculum": "General KS3 (ages 11-14)",
+   "difficulty": 2,
+   "source": {
+    "name": "Academic Arena starter bank",
+    "reference": "Written and answer-checked by the project team. Replace with a curriculum source before classroom use."
+   },
+   "verified": {
+    "by": "Academic Arena team",
+    "at": "2026-12-08"
+   }
+  },
+  {
+   "id": "m-std-1",
+   "type": "mcq",
+   "prompt": "Write 45 000 in standard form.",
+   "choices": [
+    "4.5 x 10⁴",
+    "45 x 10³",
+    "4.5 x 10³",
+    "0.45 x 10⁵"
+   ],
+   "answerIndex": 0,
+   "subject": "Maths",
+   "topic": "Standard form",
+   "curriculum": "General KS3 (ages 11-14)",
+   "difficulty": 3,
+   "source": {
+    "name": "Academic Arena starter bank",
+    "reference": "Written and answer-checked by the project team. Replace with a curriculum source before classroom use."
+   },
+   "verified": {
+    "by": "Academic Arena team",
+    "at": "2026-12-08"
+   }
+  },
+  {
+   "id": "m-prob-1",
+   "type": "mcq",
+   "prompt": "A fair six-sided die is rolled. What is the probability of rolling an even number?",
+   "choices": [
+    "1/2",
+    "1/3",
+    "1/6",
+    "2/3"
+   ],
+   "answerIndex": 0,
+   "subject": "Maths",
+   "topic": "Probability",
+   "curriculum": "General KS3 (ages 11-14)",
+   "difficulty": 2,
+   "source": {
+    "name": "Academic Arena starter bank",
+    "reference": "Written and answer-checked by the project team. Replace with a curriculum source before classroom use."
+   },
+   "verified": {
+    "by": "Academic Arena team",
+    "at": "2026-12-08"
+   },
+   "explanation": "2, 4 and 6 are even: 3 out of 6."
+  },
+  {
+   "id": "m-mean-1",
+   "type": "mcq",
+   "prompt": "What is the mean of 4, 8, 6 and 10?",
+   "choices": [
+    "7",
+    "6",
+    "8",
+    "28"
+   ],
+   "answerIndex": 0,
+   "subject": "Maths",
+   "topic": "Averages",
+   "curriculum": "General KS3 (ages 11-14)",
+   "difficulty": 2,
+   "source": {
+    "name": "Academic Arena starter bank",
+    "reference": "Written and answer-checked by the project team. Replace with a curriculum source before classroom use."
+   },
+   "verified": {
+    "by": "Academic Arena team",
+    "at": "2026-12-08"
+   },
+   "explanation": "(4 + 8 + 6 + 10) / 4 = 28 / 4 = 7."
+  },
+  {
+   "id": "m-ratio-1",
+   "type": "mcq",
+   "prompt": "Share 40 in the ratio 3 : 5. What is the larger share?",
+   "choices": [
+    "25",
+    "15",
+    "24",
+    "30"
+   ],
+   "answerIndex": 0,
+   "subject": "Maths",
+   "topic": "Ratio",
+   "curriculum": "General KS3 (ages 11-14)",
+   "difficulty": 2,
+   "source": {
+    "name": "Academic Arena starter bank",
+    "reference": "Written and answer-checked by the project team. Replace with a curriculum source before classroom use."
+   },
+   "verified": {
+    "by": "Academic Arena team",
+    "at": "2026-12-08"
+   },
+   "explanation": "40 / 8 = 5 per part, and 5 x 5 = 25."
+  },
+  {
+   "id": "m-s-1",
+   "type": "short",
+   "prompt": "What is 12 x 12?",
+   "subject": "Maths",
+   "topic": "Arithmetic",
+   "curriculum": "General KS3 (ages 11-14)",
+   "difficulty": 1,
+   "source": {
+    "name": "Academic Arena starter bank",
+    "reference": "Written and answer-checked by the project team. Replace with a curriculum source before classroom use."
+   },
+   "verified": {
+    "by": "Academic Arena team",
+    "at": "2026-12-08"
+   },
+   "numeric": {
+    "value": 144,
+    "tolerance": 0
+   }
+  },
+  {
+   "id": "m-s-2",
+   "type": "short",
+   "prompt": "What is 15% of 60?",
+   "subject": "Maths",
+   "topic": "Arithmetic",
+   "curriculum": "General KS3 (ages 11-14)",
+   "difficulty": 2,
+   "source": {
+    "name": "Academic Arena starter bank",
+    "reference": "Written and answer-checked by the project team. Replace with a curriculum source before classroom use."
+   },
+   "verified": {
+    "by": "Academic Arena team",
+    "at": "2026-12-08"
+   },
+   "numeric": {
+    "value": 9,
+    "tolerance": 0
+   }
+  },
+  {
+   "id": "m-s-3",
+   "type": "short",
+   "prompt": "If y = 2x + 3, what is y when x = 4?",
+   "subject": "Maths",
+   "topic": "Algebra",
+   "curriculum": "General KS3 (ages 11-14)",
+   "difficulty": 2,
+   "source": {
+    "name": "Academic Arena starter bank",
+    "reference": "Written and answer-checked by the project team. Replace with a curriculum source before classroom use."
+   },
+   "verified": {
+    "by": "Academic Arena team",
+    "at": "2026-12-08"
+   },
+   "numeric": {
+    "value": 11,
+    "tolerance": 0
+   }
+  },
+  {
+   "id": "m-s-4",
+   "type": "short",
+   "prompt": "What is the square root of 169?",
+   "subject": "Maths",
+   "topic": "Number",
+   "curriculum": "General KS3 (ages 11-14)",
+   "difficulty": 3,
+   "source": {
+    "name": "Academic Arena starter bank",
+    "reference": "Written and answer-checked by the project team. Replace with a curriculum source before classroom use."
+   },
+   "verified": {
+    "by": "Academic Arena team",
+    "at": "2026-12-08"
+   },
+   "numeric": {
+    "value": 13,
+    "tolerance": 0
+   }
+  },
+  {
+   "id": "s-bio-1",
+   "type": "mcq",
+   "prompt": "Which part of a cell controls its activities and contains genetic material?",
+   "choices": [
+    "Nucleus",
+    "Cell membrane",
+    "Cytoplasm",
+    "Cell wall"
+   ],
+   "answerIndex": 0,
+   "subject": "Science",
+   "topic": "Cells",
+   "curriculum": "General KS3 (ages 11-14)",
+   "difficulty": 1,
+   "source": {
+    "name": "Academic Arena starter bank",
+    "reference": "Written and answer-checked by the project team. Replace with a curriculum source before classroom use."
+   },
+   "verified": {
+    "by": "Academic Arena team",
+    "at": "2026-12-08"
+   }
+  },
+  {
+   "id": "s-bio-2",
+   "type": "mcq",
+   "prompt": "Which of these is found in plant cells but NOT in animal cells?",
+   "choices": [
+    "Cell wall",
+    "Nucleus",
+    "Cell membrane",
+    "Mitochondria"
+   ],
+   "answerIndex": 0,
+   "subject": "Science",
+   "topic": "Cells",
+   "curriculum": "General KS3 (ages 11-14)",
+   "difficulty": 2,
+   "source": {
+    "name": "Academic Arena starter bank",
+    "reference": "Written and answer-checked by the project team. Replace with a curriculum source before classroom use."
+   },
+   "verified": {
+    "by": "Academic Arena team",
+    "at": "2026-12-08"
+   }
+  },
+  {
+   "id": "s-bio-3",
+   "type": "mcq",
+   "prompt": "Where in a cell does aerobic respiration mainly take place?",
+   "choices": [
+    "Mitochondria",
+    "Ribosomes",
+    "Nucleus",
+    "Vacuole"
+   ],
+   "answerIndex": 0,
+   "subject": "Science",
+   "topic": "Cells",
+   "curriculum": "General KS3 (ages 11-14)",
+   "difficulty": 2,
+   "source": {
+    "name": "Academic Arena starter bank",
+    "reference": "Written and answer-checked by the project team. Replace with a curriculum source before classroom use."
+   },
+   "verified": {
+    "by": "Academic Arena team",
+    "at": "2026-12-08"
+   }
+  },
+  {
+   "id": "s-bio-4",
+   "type": "mcq",
+   "prompt": "Which gas do plants take in for photosynthesis?",
+   "choices": [
+    "Carbon dioxide",
+    "Oxygen",
+    "Nitrogen",
+    "Hydrogen"
+   ],
+   "answerIndex": 0,
+   "subject": "Science",
+   "topic": "Plants",
+   "curriculum": "General KS3 (ages 11-14)",
+   "difficulty": 1,
+   "source": {
+    "name": "Academic Arena starter bank",
+    "reference": "Written and answer-checked by the project team. Replace with a curriculum source before classroom use."
+   },
+   "verified": {
+    "by": "Academic Arena team",
+    "at": "2026-12-08"
+   }
+  },
+  {
+   "id": "s-bio-5",
+   "type": "mcq",
+   "prompt": "Which green pigment absorbs light for photosynthesis?",
+   "choices": [
+    "Chlorophyll",
+    "Haemoglobin",
+    "Melanin",
+    "Keratin"
+   ],
+   "answerIndex": 0,
+   "subject": "Science",
+   "topic": "Plants",
+   "curriculum": "General KS3 (ages 11-14)",
+   "difficulty": 2,
+   "source": {
+    "name": "Academic Arena starter bank",
+    "reference": "Written and answer-checked by the project team. Replace with a curriculum source before classroom use."
+   },
+   "verified": {
+    "by": "Academic Arena team",
+    "at": "2026-12-08"
+   }
+  },
+  {
+   "id": "s-bio-6",
+   "type": "mcq",
+   "prompt": "Which organ pumps blood around the body?",
+   "choices": [
+    "Heart",
+    "Lungs",
+    "Liver",
+    "Kidney"
+   ],
+   "answerIndex": 0,
+   "subject": "Science",
+   "topic": "Human body",
+   "curriculum": "General KS3 (ages 11-14)",
+   "difficulty": 1,
+   "source": {
+    "name": "Academic Arena starter bank",
+    "reference": "Written and answer-checked by the project team. Replace with a curriculum source before classroom use."
+   },
+   "verified": {
+    "by": "Academic Arena team",
+    "at": "2026-12-08"
+   }
+  },
+  {
+   "id": "s-bio-7",
+   "type": "mcq",
+   "prompt": "Which blood cells carry oxygen?",
+   "choices": [
+    "Red blood cells",
+    "White blood cells",
+    "Platelets",
+    "Plasma"
+   ],
+   "answerIndex": 0,
+   "subject": "Science",
+   "topic": "Human body",
+   "curriculum": "General KS3 (ages 11-14)",
+   "difficulty": 2,
+   "source": {
+    "name": "Academic Arena starter bank",
+    "reference": "Written and answer-checked by the project team. Replace with a curriculum source before classroom use."
+   },
+   "verified": {
+    "by": "Academic Arena team",
+    "at": "2026-12-08"
+   }
+  },
+  {
+   "id": "s-bio-8",
+   "type": "mcq",
+   "prompt": "In which organ does most digestion and absorption of food happen?",
+   "choices": [
+    "Small intestine",
+    "Stomach",
+    "Large intestine",
+    "Oesophagus"
+   ],
+   "answerIndex": 0,
+   "subject": "Science",
+   "topic": "Human body",
+   "curriculum": "General KS3 (ages 11-14)",
+   "difficulty": 3,
+   "source": {
+    "name": "Academic Arena starter bank",
+    "reference": "Written and answer-checked by the project team. Replace with a curriculum source before classroom use."
+   },
+   "verified": {
+    "by": "Academic Arena team",
+    "at": "2026-12-08"
+   }
+  },
+  {
+   "id": "s-chem-1",
+   "type": "mcq",
+   "prompt": "What is the chemical symbol for sodium?",
+   "choices": [
+    "Na",
+    "So",
+    "S",
+    "Sd"
+   ],
+   "answerIndex": 0,
+   "subject": "Science",
+   "topic": "Elements",
+   "curriculum": "General KS3 (ages 11-14)",
+   "difficulty": 1,
+   "source": {
+    "name": "Academic Arena starter bank",
+    "reference": "Written and answer-checked by the project team. Replace with a curriculum source before classroom use."
+   },
+   "verified": {
+    "by": "Academic Arena team",
+    "at": "2026-12-08"
+   },
+   "explanation": "Na comes from the Latin name, natrium."
+  },
+  {
+   "id": "s-chem-2",
+   "type": "mcq",
+   "prompt": "What is the chemical symbol for iron?",
+   "choices": [
+    "Fe",
+    "Ir",
+    "I",
+    "In"
+   ],
+   "answerIndex": 0,
+   "subject": "Science",
+   "topic": "Elements",
+   "curriculum": "General KS3 (ages 11-14)",
+   "difficulty": 1,
+   "source": {
+    "name": "Academic Arena starter bank",
+    "reference": "Written and answer-checked by the project team. Replace with a curriculum source before classroom use."
+   },
+   "verified": {
+    "by": "Academic Arena team",
+    "at": "2026-12-08"
+   },
+   "explanation": "Fe comes from the Latin name, ferrum."
+  },
+  {
+   "id": "s-chem-3",
+   "type": "mcq",
+   "prompt": "What is the chemical formula for water?",
+   "choices": [
+    "H₂O",
+    "HO₂",
+    "H₂O₂",
+    "OH"
+   ],
+   "answerIndex": 0,
+   "subject": "Science",
+   "topic": "Compounds",
+   "curriculum": "General KS3 (ages 11-14)",
+   "difficulty": 1,
+   "source": {
+    "name": "Academic Arena starter bank",
+    "reference": "Written and answer-checked by the project team. Replace with a curriculum source before classroom use."
+   },
+   "verified": {
+    "by": "Academic Arena team",
+    "at": "2026-12-08"
+   }
+  },
+  {
+   "id": "s-chem-4",
+   "type": "mcq",
+   "prompt": "A solution has a pH of 2. What is it?",
+   "choices": [
+    "Strongly acidic",
+    "Neutral",
+    "Weakly alkaline",
+    "Strongly alkaline"
+   ],
+   "answerIndex": 0,
+   "subject": "Science",
+   "topic": "Acids and alkalis",
+   "curriculum": "General KS3 (ages 11-14)",
+   "difficulty": 2,
+   "source": {
+    "name": "Academic Arena starter bank",
+    "reference": "Written and answer-checked by the project team. Replace with a curriculum source before classroom use."
+   },
+   "verified": {
+    "by": "Academic Arena team",
+    "at": "2026-12-08"
+   }
+  },
+  {
+   "id": "s-chem-5",
+   "type": "mcq",
+   "prompt": "What is the pH of pure water at 25 °C?",
+   "choices": [
+    "7",
+    "0",
+    "14",
+    "1"
+   ],
+   "answerIndex": 0,
+   "subject": "Science",
+   "topic": "Acids and alkalis",
+   "curriculum": "General KS3 (ages 11-14)",
+   "difficulty": 2,
+   "source": {
+    "name": "Academic Arena starter bank",
+    "reference": "Written and answer-checked by the project team. Replace with a curriculum source before classroom use."
+   },
+   "verified": {
+    "by": "Academic Arena team",
+    "at": "2026-12-08"
+   }
+  },
+  {
+   "id": "s-chem-6",
+   "type": "mcq",
+   "prompt": "Which particle in an atom has a negative charge?",
+   "choices": [
+    "Electron",
+    "Proton",
+    "Neutron",
+    "Nucleus"
+   ],
+   "answerIndex": 0,
+   "subject": "Science",
+   "topic": "Atoms",
+   "curriculum": "General KS3 (ages 11-14)",
+   "difficulty": 2,
+   "source": {
+    "name": "Academic Arena starter bank",
+    "reference": "Written and answer-checked by the project team. Replace with a curriculum source before classroom use."
+   },
+   "verified": {
+    "by": "Academic Arena team",
+    "at": "2026-12-08"
+   }
+  },
+  {
+   "id": "s-chem-7",
+   "type": "mcq",
+   "prompt": "What does the atomic number of an element tell you?",
+   "choices": [
+    "The number of protons",
+    "The number of neutrons",
+    "The mass of the atom",
+    "The number of shells"
+   ],
+   "answerIndex": 0,
+   "subject": "Science",
+   "topic": "Atoms",
+   "curriculum": "General KS3 (ages 11-14)",
+   "difficulty": 3,
+   "source": {
+    "name": "Academic Arena starter bank",
+    "reference": "Written and answer-checked by the project team. Replace with a curriculum source before classroom use."
+   },
+   "verified": {
+    "by": "Academic Arena team",
+    "at": "2026-12-08"
+   }
+  },
+  {
+   "id": "s-chem-8",
+   "type": "mcq",
+   "prompt": "Which gas makes up about 78% of the air?",
+   "choices": [
+    "Nitrogen",
+    "Oxygen",
+    "Carbon dioxide",
+    "Argon"
+   ],
+   "answerIndex": 0,
+   "subject": "Science",
+   "topic": "Gases",
+   "curriculum": "General KS3 (ages 11-14)",
+   "difficulty": 2,
+   "source": {
+    "name": "Academic Arena starter bank",
+    "reference": "Written and answer-checked by the project team. Replace with a curriculum source before classroom use."
+   },
+   "verified": {
+    "by": "Academic Arena team",
+    "at": "2026-12-08"
+   }
+  },
+  {
+   "id": "s-phys-1",
+   "type": "mcq",
+   "prompt": "What is the unit of force?",
+   "choices": [
+    "Newton",
+    "Joule",
+    "Watt",
+    "Pascal"
+   ],
+   "answerIndex": 0,
+   "subject": "Science",
+   "topic": "Forces",
+   "curriculum": "General KS3 (ages 11-14)",
+   "difficulty": 1,
+   "source": {
+    "name": "Academic Arena starter bank",
+    "reference": "Written and answer-checked by the project team. Replace with a curriculum source before classroom use."
+   },
+   "verified": {
+    "by": "Academic Arena team",
+    "at": "2026-12-08"
+   }
+  },
+  {
+   "id": "s-phys-2",
+   "type": "mcq",
+   "prompt": "What is the unit of energy?",
+   "choices": [
+    "Joule",
+    "Newton",
+    "Volt",
+    "Metre"
+   ],
+   "answerIndex": 0,
+   "subject": "Science",
+   "topic": "Energy",
+   "curriculum": "General KS3 (ages 11-14)",
+   "difficulty": 1,
+   "source": {
+    "name": "Academic Arena starter bank",
+    "reference": "Written and answer-checked by the project team. Replace with a curriculum source before classroom use."
+   },
+   "verified": {
+    "by": "Academic Arena team",
+    "at": "2026-12-08"
+   }
+  },
+  {
+   "id": "s-phys-3",
+   "type": "mcq",
+   "prompt": "A car travels 120 km in 2 hours. What is its average speed?",
+   "choices": [
+    "60 km/h",
+    "240 km/h",
+    "120 km/h",
+    "30 km/h"
+   ],
+   "answerIndex": 0,
+   "subject": "Science",
+   "topic": "Speed",
+   "curriculum": "General KS3 (ages 11-14)",
+   "difficulty": 2,
+   "source": {
+    "name": "Academic Arena starter bank",
+    "reference": "Written and answer-checked by the project team. Replace with a curriculum source before classroom use."
+   },
+   "verified": {
+    "by": "Academic Arena team",
+    "at": "2026-12-08"
+   },
+   "explanation": "Speed = distance / time."
+  },
+  {
+   "id": "s-phys-4",
+   "type": "mcq",
+   "prompt": "What is the unit of electrical current?",
+   "choices": [
+    "Ampere",
+    "Volt",
+    "Ohm",
+    "Watt"
+   ],
+   "answerIndex": 0,
+   "subject": "Science",
+   "topic": "Electricity",
+   "curriculum": "General KS3 (ages 11-14)",
+   "difficulty": 2,
+   "source": {
+    "name": "Academic Arena starter bank",
+    "reference": "Written and answer-checked by the project team. Replace with a curriculum source before classroom use."
+   },
+   "verified": {
+    "by": "Academic Arena team",
+    "at": "2026-12-08"
+   }
+  },
+  {
+   "id": "s-phys-5",
+   "type": "mcq",
+   "prompt": "A 12 V supply drives a current of 3 A through a resistor. What is its resistance?",
+   "choices": [
+    "4 Ω",
+    "36 Ω",
+    "15 Ω",
+    "0.25 Ω"
+   ],
+   "answerIndex": 0,
+   "subject": "Science",
+   "topic": "Electricity",
+   "curriculum": "General KS3 (ages 11-14)",
+   "difficulty": 3,
+   "source": {
+    "name": "Academic Arena starter bank",
+    "reference": "Written and answer-checked by the project team. Replace with a curriculum source before classroom use."
+   },
+   "verified": {
+    "by": "Academic Arena team",
+    "at": "2026-12-08"
+   },
+   "explanation": "R = V / I = 12 / 3 = 4."
+  },
+  {
+   "id": "s-phys-6",
+   "type": "mcq",
+   "prompt": "Which planet is closest to the Sun?",
+   "choices": [
+    "Mercury",
+    "Venus",
+    "Mars",
+    "Earth"
+   ],
+   "answerIndex": 0,
+   "subject": "Science",
+   "topic": "Space",
+   "curriculum": "General KS3 (ages 11-14)",
+   "difficulty": 1,
+   "source": {
+    "name": "Academic Arena starter bank",
+    "reference": "Written and answer-checked by the project team. Replace with a curriculum source before classroom use."
+   },
+   "verified": {
+    "by": "Academic Arena team",
+    "at": "2026-12-08"
+   }
+  },
+  {
+   "id": "s-phys-7",
+   "type": "mcq",
+   "prompt": "Roughly how fast does light travel in a vacuum?",
+   "choices": [
+    "300 000 km/s",
+    "300 km/s",
+    "3 000 km/s",
+    "30 000 000 km/s"
+   ],
+   "answerIndex": 0,
+   "subject": "Science",
+   "topic": "Light",
+   "curriculum": "General KS3 (ages 11-14)",
+   "difficulty": 2,
+   "source": {
+    "name": "Academic Arena starter bank",
+    "reference": "Written and answer-checked by the project team. Replace with a curriculum source before classroom use."
+   },
+   "verified": {
+    "by": "Academic Arena team",
+    "at": "2026-12-08"
+   }
+  },
+  {
+   "id": "s-phys-8",
+   "type": "mcq",
+   "prompt": "Which of these cannot travel through a vacuum?",
+   "choices": [
+    "Sound",
+    "Light",
+    "Radio waves",
+    "X-rays"
+   ],
+   "answerIndex": 0,
+   "subject": "Science",
+   "topic": "Waves",
+   "curriculum": "General KS3 (ages 11-14)",
+   "difficulty": 3,
+   "source": {
+    "name": "Academic Arena starter bank",
+    "reference": "Written and answer-checked by the project team. Replace with a curriculum source before classroom use."
+   },
+   "verified": {
+    "by": "Academic Arena team",
+    "at": "2026-12-08"
+   },
+   "explanation": "Sound needs particles to vibrate."
+  },
+  {
+   "id": "s-s-1",
+   "type": "short",
+   "prompt": "What is the chemical symbol for oxygen?",
+   "subject": "Science",
+   "topic": "Elements",
+   "curriculum": "General KS3 (ages 11-14)",
+   "difficulty": 1,
+   "source": {
+    "name": "Academic Arena starter bank",
+    "reference": "Written and answer-checked by the project team. Replace with a curriculum source before classroom use."
+   },
+   "verified": {
+    "by": "Academic Arena team",
+    "at": "2026-12-08"
+   },
+   "acceptedAnswers": [
+    "O"
+   ]
+  },
+  {
+   "id": "s-s-2",
+   "type": "short",
+   "prompt": "Name the process plants use to make glucose from light, water and carbon dioxide.",
+   "subject": "Science",
+   "topic": "Plants",
+   "curriculum": "General KS3 (ages 11-14)",
+   "difficulty": 2,
+   "source": {
+    "name": "Academic Arena starter bank",
+    "reference": "Written and answer-checked by the project team. Replace with a curriculum source before classroom use."
+   },
+   "verified": {
+    "by": "Academic Arena team",
+    "at": "2026-12-08"
+   },
+   "acceptedAnswers": [
+    "photosynthesis"
+   ]
+  },
+  {
+   "id": "s-s-3",
+   "type": "short",
+   "prompt": "A force of 10 N acts over 3 m. How much work is done, in joules?",
+   "subject": "Science",
+   "topic": "Forces",
+   "curriculum": "General KS3 (ages 11-14)",
+   "difficulty": 2,
+   "source": {
+    "name": "Academic Arena starter bank",
+    "reference": "Written and answer-checked by the project team. Replace with a curriculum source before classroom use."
+   },
+   "verified": {
+    "by": "Academic Arena team",
+    "at": "2026-12-08"
+   },
+   "numeric": {
+    "value": 30,
+    "tolerance": 0
+   }
+  },
+  {
+   "id": "g-1",
+   "type": "mcq",
+   "prompt": "Which is the largest ocean on Earth?",
+   "choices": [
+    "Pacific",
+    "Atlantic",
+    "Indian",
+    "Arctic"
+   ],
+   "answerIndex": 0,
+   "subject": "Geography",
+   "topic": "World",
+   "curriculum": "General KS3 (ages 11-14)",
+   "difficulty": 1,
+   "source": {
+    "name": "Academic Arena starter bank",
+    "reference": "Written and answer-checked by the project team. Replace with a curriculum source before classroom use."
+   },
+   "verified": {
+    "by": "Academic Arena team",
+    "at": "2026-12-08"
+   }
+  },
+  {
+   "id": "g-2",
+   "type": "mcq",
+   "prompt": "How many continents are there in the most common model?",
+   "choices": [
+    "7",
+    "5",
+    "6",
+    "8"
+   ],
+   "answerIndex": 0,
+   "subject": "Geography",
+   "topic": "World",
+   "curriculum": "General KS3 (ages 11-14)",
+   "difficulty": 1,
+   "source": {
+    "name": "Academic Arena starter bank",
+    "reference": "Written and answer-checked by the project team. Replace with a curriculum source before classroom use."
+   },
+   "verified": {
+    "by": "Academic Arena team",
+    "at": "2026-12-08"
+   }
+  },
+  {
+   "id": "g-3",
+   "type": "mcq",
+   "prompt": "Which line of latitude is at 0 degrees?",
+   "choices": [
+    "The Equator",
+    "The Prime Meridian",
+    "The Tropic of Cancer",
+    "The Arctic Circle"
+   ],
+   "answerIndex": 0,
+   "subject": "Geography",
+   "topic": "World",
+   "curriculum": "General KS3 (ages 11-14)",
+   "difficulty": 2,
+   "source": {
+    "name": "Academic Arena starter bank",
+    "reference": "Written and answer-checked by the project team. Replace with a curriculum source before classroom use."
+   },
+   "verified": {
+    "by": "Academic Arena team",
+    "at": "2026-12-08"
+   }
+  },
+  {
+   "id": "g-4",
+   "type": "mcq",
+   "prompt": "What is the capital city of Japan?",
+   "choices": [
+    "Tokyo",
+    "Kyoto",
+    "Osaka",
+    "Seoul"
+   ],
+   "answerIndex": 0,
+   "subject": "Geography",
+   "topic": "Capitals",
+   "curriculum": "General KS3 (ages 11-14)",
+   "difficulty": 1,
+   "source": {
+    "name": "Academic Arena starter bank",
+    "reference": "Written and answer-checked by the project team. Replace with a curriculum source before classroom use."
+   },
+   "verified": {
+    "by": "Academic Arena team",
+    "at": "2026-12-08"
+   }
+  },
+  {
+   "id": "g-5",
+   "type": "mcq",
+   "prompt": "What is the capital city of Australia?",
+   "choices": [
+    "Canberra",
+    "Sydney",
+    "Melbourne",
+    "Perth"
+   ],
+   "answerIndex": 0,
+   "subject": "Geography",
+   "topic": "Capitals",
+   "curriculum": "General KS3 (ages 11-14)",
+   "difficulty": 2,
+   "source": {
+    "name": "Academic Arena starter bank",
+    "reference": "Written and answer-checked by the project team. Replace with a curriculum source before classroom use."
+   },
+   "verified": {
+    "by": "Academic Arena team",
+    "at": "2026-12-08"
+   }
+  },
+  {
+   "id": "g-6",
+   "type": "mcq",
+   "prompt": "What is the capital city of Malaysia?",
+   "choices": [
+    "Kuala Lumpur",
+    "Singapore",
+    "Penang",
+    "Jakarta"
+   ],
+   "answerIndex": 0,
+   "subject": "Geography",
+   "topic": "Capitals",
+   "curriculum": "General KS3 (ages 11-14)",
+   "difficulty": 2,
+   "source": {
+    "name": "Academic Arena starter bank",
+    "reference": "Written and answer-checked by the project team. Replace with a curriculum source before classroom use."
+   },
+   "verified": {
+    "by": "Academic Arena team",
+    "at": "2026-12-08"
+   },
+   "explanation": "Putrajaya is the administrative centre, but Kuala Lumpur is the capital."
+  },
+  {
+   "id": "g-7",
+   "type": "mcq",
+   "prompt": "What is the name for molten rock below the Earth's surface?",
+   "choices": [
+    "Magma",
+    "Lava",
+    "Basalt",
+    "Sediment"
+   ],
+   "answerIndex": 0,
+   "subject": "Geography",
+   "topic": "Physical",
+   "curriculum": "General KS3 (ages 11-14)",
+   "difficulty": 2,
+   "source": {
+    "name": "Academic Arena starter bank",
+    "reference": "Written and answer-checked by the project team. Replace with a curriculum source before classroom use."
+   },
+   "verified": {
+    "by": "Academic Arena team",
+    "at": "2026-12-08"
+   },
+   "explanation": "It is called lava once it reaches the surface."
+  },
+  {
+   "id": "g-8",
+   "type": "mcq",
+   "prompt": "Which layer of the Earth lies directly beneath the crust?",
+   "choices": [
+    "Mantle",
+    "Outer core",
+    "Inner core",
+    "Lithosphere"
+   ],
+   "answerIndex": 0,
+   "subject": "Geography",
+   "topic": "Physical",
+   "curriculum": "General KS3 (ages 11-14)",
+   "difficulty": 3,
+   "source": {
+    "name": "Academic Arena starter bank",
+    "reference": "Written and answer-checked by the project team. Replace with a curriculum source before classroom use."
+   },
+   "verified": {
+    "by": "Academic Arena team",
+    "at": "2026-12-08"
+   }
+  },
+  {
+   "id": "g-9",
+   "type": "mcq",
+   "prompt": "What instrument measures air pressure?",
+   "choices": [
+    "Barometer",
+    "Thermometer",
+    "Anemometer",
+    "Rain gauge"
+   ],
+   "answerIndex": 0,
+   "subject": "Geography",
+   "topic": "Weather",
+   "curriculum": "General KS3 (ages 11-14)",
+   "difficulty": 2,
+   "source": {
+    "name": "Academic Arena starter bank",
+    "reference": "Written and answer-checked by the project team. Replace with a curriculum source before classroom use."
+   },
+   "verified": {
+    "by": "Academic Arena team",
+    "at": "2026-12-08"
+   }
+  },
+  {
+   "id": "g-10",
+   "type": "mcq",
+   "prompt": "What is the name for the area of land drained by a river and its tributaries?",
+   "choices": [
+    "Drainage basin",
+    "Floodplain",
+    "Delta",
+    "Meander"
+   ],
+   "answerIndex": 0,
+   "subject": "Geography",
+   "topic": "Rivers",
+   "curriculum": "General KS3 (ages 11-14)",
+   "difficulty": 3,
+   "source": {
+    "name": "Academic Arena starter bank",
+    "reference": "Written and answer-checked by the project team. Replace with a curriculum source before classroom use."
+   },
+   "verified": {
+    "by": "Academic Arena team",
+    "at": "2026-12-08"
+   }
+  },
+  {
+   "id": "g-s-1",
+   "type": "short",
+   "prompt": "What is the capital city of France?",
+   "subject": "Geography",
+   "topic": "Capitals",
+   "curriculum": "General KS3 (ages 11-14)",
+   "difficulty": 1,
+   "source": {
+    "name": "Academic Arena starter bank",
+    "reference": "Written and answer-checked by the project team. Replace with a curriculum source before classroom use."
+   },
+   "verified": {
+    "by": "Academic Arena team",
+    "at": "2026-12-08"
+   },
+   "acceptedAnswers": [
+    "Paris"
+   ]
+  },
+  {
+   "id": "e-1",
+   "type": "mcq",
+   "prompt": "Which word is a noun in this sentence? \"The quick dog ran.\"",
+   "choices": [
+    "dog",
+    "quick",
+    "ran",
+    "the"
+   ],
+   "answerIndex": 0,
+   "subject": "English",
+   "topic": "Grammar",
+   "curriculum": "General KS3 (ages 11-14)",
+   "difficulty": 1,
+   "source": {
+    "name": "Academic Arena starter bank",
+    "reference": "Written and answer-checked by the project team. Replace with a curriculum source before classroom use."
+   },
+   "verified": {
+    "by": "Academic Arena team",
+    "at": "2026-12-08"
+   }
+  },
+  {
+   "id": "e-2",
+   "type": "mcq",
+   "prompt": "Which word is an adjective in this sentence? \"She wore a bright coat.\"",
+   "choices": [
+    "bright",
+    "wore",
+    "coat",
+    "she"
+   ],
+   "answerIndex": 0,
+   "subject": "English",
+   "topic": "Grammar",
+   "curriculum": "General KS3 (ages 11-14)",
+   "difficulty": 1,
+   "source": {
+    "name": "Academic Arena starter bank",
+    "reference": "Written and answer-checked by the project team. Replace with a curriculum source before classroom use."
+   },
+   "verified": {
+    "by": "Academic Arena team",
+    "at": "2026-12-08"
+   }
+  },
+  {
+   "id": "e-3",
+   "type": "mcq",
+   "prompt": "Which sentence uses \"their\" correctly?",
+   "choices": [
+    "They left their bags here.",
+    "Their going home now.",
+    "Put it over their.",
+    "Their is no time."
+   ],
+   "answerIndex": 0,
+   "subject": "English",
+   "topic": "Grammar",
+   "curriculum": "General KS3 (ages 11-14)",
+   "difficulty": 2,
+   "source": {
+    "name": "Academic Arena starter bank",
+    "reference": "Written and answer-checked by the project team. Replace with a curriculum source before classroom use."
+   },
+   "verified": {
+    "by": "Academic Arena team",
+    "at": "2026-12-08"
+   }
+  },
+  {
+   "id": "e-4",
+   "type": "mcq",
+   "prompt": "\"The wind whispered through the trees\" is an example of what?",
+   "choices": [
+    "Personification",
+    "Simile",
+    "Alliteration",
+    "Onomatopoeia"
+   ],
+   "answerIndex": 0,
+   "subject": "English",
+   "topic": "Techniques",
+   "curriculum": "General KS3 (ages 11-14)",
+   "difficulty": 2,
+   "source": {
+    "name": "Academic Arena starter bank",
+    "reference": "Written and answer-checked by the project team. Replace with a curriculum source before classroom use."
+   },
+   "verified": {
+    "by": "Academic Arena team",
+    "at": "2026-12-08"
+   }
+  },
+  {
+   "id": "e-5",
+   "type": "mcq",
+   "prompt": "\"As brave as a lion\" is an example of what?",
+   "choices": [
+    "Simile",
+    "Metaphor",
+    "Personification",
+    "Hyperbole"
+   ],
+   "answerIndex": 0,
+   "subject": "English",
+   "topic": "Techniques",
+   "curriculum": "General KS3 (ages 11-14)",
+   "difficulty": 2,
+   "source": {
+    "name": "Academic Arena starter bank",
+    "reference": "Written and answer-checked by the project team. Replace with a curriculum source before classroom use."
+   },
+   "verified": {
+    "by": "Academic Arena team",
+    "at": "2026-12-08"
+   },
+   "explanation": "A simile compares using \"as\" or \"like\"."
+  },
+  {
+   "id": "e-6",
+   "type": "mcq",
+   "prompt": "Which of these is an example of alliteration?",
+   "choices": [
+    "Six slippery snakes slid south",
+    "The bees buzzed",
+    "Time is a thief",
+    "I have told you a million times"
+   ],
+   "answerIndex": 0,
+   "subject": "English",
+   "topic": "Techniques",
+   "curriculum": "General KS3 (ages 11-14)",
+   "difficulty": 3,
+   "source": {
+    "name": "Academic Arena starter bank",
+    "reference": "Written and answer-checked by the project team. Replace with a curriculum source before classroom use."
+   },
+   "verified": {
+    "by": "Academic Arena team",
+    "at": "2026-12-08"
+   }
+  },
+  {
+   "id": "e-7",
+   "type": "mcq",
+   "prompt": "Which sentence uses an apostrophe correctly?",
+   "choices": [
+    "The dog's bowl was empty.",
+    "The dogs' bowl's was empty.",
+    "The dog,s bowl was empty.",
+    "The dogs bowl's was empty."
+   ],
+   "answerIndex": 0,
+   "subject": "English",
+   "topic": "Punctuation",
+   "curriculum": "General KS3 (ages 11-14)",
+   "difficulty": 2,
+   "source": {
+    "name": "Academic Arena starter bank",
+    "reference": "Written and answer-checked by the project team. Replace with a curriculum source before classroom use."
+   },
+   "verified": {
+    "by": "Academic Arena team",
+    "at": "2026-12-08"
+   }
+  },
+  {
+   "id": "e-8",
+   "type": "mcq",
+   "prompt": "What does \"benevolent\" mean?",
+   "choices": [
+    "Kind and generous",
+    "Angry and violent",
+    "Shy and quiet",
+    "Clever and quick"
+   ],
+   "answerIndex": 0,
+   "subject": "English",
+   "topic": "Vocabulary",
+   "curriculum": "General KS3 (ages 11-14)",
+   "difficulty": 3,
+   "source": {
+    "name": "Academic Arena starter bank",
+    "reference": "Written and answer-checked by the project team. Replace with a curriculum source before classroom use."
+   },
+   "verified": {
+    "by": "Academic Arena team",
+    "at": "2026-12-08"
+   }
+  },
+  {
+   "id": "e-s-1",
+   "type": "short",
+   "prompt": "Give the opposite (antonym) of \"ancient\".",
+   "subject": "English",
+   "topic": "Vocabulary",
+   "curriculum": "General KS3 (ages 11-14)",
+   "difficulty": 2,
+   "source": {
+    "name": "Academic Arena starter bank",
+    "reference": "Written and answer-checked by the project team. Replace with a curriculum source before classroom use."
+   },
+   "verified": {
+    "by": "Academic Arena team",
+    "at": "2026-12-08"
+   },
+   "acceptedAnswers": [
+    "modern",
+    "new",
+    "young",
+    "recent"
+   ]
+  }
+ ]
+}
