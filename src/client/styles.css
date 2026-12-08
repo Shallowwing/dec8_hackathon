@@ -493,3 +493,23 @@ body.is-dead .game-mute .spk { fill: var(--dead-text); }
 @media (prefers-reduced-motion: reduce) {
   .fx-bump { animation: none; }
 }
+
+/* Support layer sizing: a wider side panel, and the dead player's question card
+   centred over the arena (left of the panel) instead of squeezed inside it. */
+:root { --dead-w: clamp(400px, 34vw, 540px); }
+.dead-panel { width: min(var(--dead-w), 92vw); padding: 22px; font-size: 15px; }
+body.is-dead .board { right: calc(min(var(--dead-w), 92vw) + 20px); }
+.dead-banner { left: calc((100vw - min(var(--dead-w), 92vw)) / 2); }
+.ability .name { font-size: 16px; }
+.ability .desc { font-size: 13px; }
+.quiz.docked {
+  position: fixed; top: 50%; left: calc((100vw - min(var(--dead-w), 92vw)) / 2); transform: translate(-50%, -50%);
+  width: min(680px, calc(100vw - min(var(--dead-w), 92vw) - 40px)); margin: 0; padding: 22px 26px 24px; z-index: 5;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45);
+}
+.quiz.docked .prompt { font-size: clamp(20px, 2.2vw, 28px); margin-bottom: 18px; }
+.quiz.docked .choices { gap: 10px; }
+.quiz.docked .choice { font-size: 17px; padding: 14px 16px; }
+@media (max-width: 800px) {
+  .quiz.docked { left: 50%; top: auto; bottom: 8px; transform: translateX(-50%); width: 94vw; max-height: 55vh; overflow-y: auto; }
+}
