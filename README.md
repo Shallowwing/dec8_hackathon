@@ -27,6 +27,8 @@ Production: `npm run build && npm start`, then open http://localhost:3001.
 | **Plan** (25 s) | **Left-click** move there and go to the next beat · **Right-click** shoot at a spot · **Space** roll · **Tab** stay and go to the next beat · `1`–`5` pick a beat · **Backspace** clear it · **Enter** Ready · shop buttons for ammo |
 | **Shoot** | watch your plans play out |
 
+**On a phone or tablet:** tap the arena to move. Tap **Shoot**, then tap a target to shoot (it switches back to Move afterwards). The **Roll**, **Stay → next** and **Clear beat** buttons replace the keys, and you tap a beat to select it. Landscape gives you a bigger arena.
+
 When you're eliminated, keep answering (half AP into your team's pool). During the answer and plan stages, click a blessing or curse in the side panel, then a player on the map.
 
 ## Scripts

@@ -14,8 +14,18 @@ import { World } from './world';
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 const DIFF = ['', 'Easy', 'Medium', 'Hard'];
-/** Room kept under the arena for the plan bar during a round. */
-const PLAN_BAR_SPACE = 190;
+/** Minimum room kept under the arena for the plan bar during a round. */
+const PLAN_BAR_SPACE = 120;
+/** Tallest the plan bar has been; on narrow screens it wraps and needs more room. */
+let planBarSpace = PLAN_BAR_SPACE;
+/** What a tap or left-click on the arena does while planning. Shoot is one-shot. */
+let tool: 'move' | 'shoot' = 'move';
+function setTool(t: 'move' | 'shoot'): void {
+  tool = t;
+  $('tool-move').classList.toggle('on', t === 'move');
+  $('tool-shoot').classList.toggle('on', t === 'shoot');
+}
+const ROLL_HINT = 'Set where this beat moves first, then roll';
 
 const canvas = $<HTMLCanvasElement>('game');
 const ctx = canvas.getContext('2d')!;
@@ -198,6 +208,7 @@ function onStageChange(s: SnapMsg): void {
   setTimeout(() => b.classList.remove('show'), 1400);
   if (s.stage === 'plan') {
     planner.reset();
+    setTool('move');
     lastPlanSent = 0;
   }
   if (s.stage === 'exec') {
@@ -394,6 +405,13 @@ function renderPlanBar(s: SnapMsg): void {
 }
 
 $('ready').onclick = () => toggleReady();
+$('tool-move').onclick = () => setTool('move');
+$('tool-shoot').onclick = () => setTool(tool === 'shoot' ? 'move' : 'shoot');
+$('tool-roll').onclick = () => {
+  if (!planner.toggleRoll()) toast(ROLL_HINT);
+};
+$('tool-stay').onclick = () => planner.next();
+$('tool-clear').onclick = () => planner.clearBeat();
 function toggleReady(): void {
   const y = world.latest?.you;
   if (!y?.alive || world.latest?.stage !== 'plan') return;
@@ -509,8 +527,12 @@ canvas.addEventListener('pointerdown', (e) => {
   }
 
   if (s.stage === 'plan' && s.you.alive) {
-    if (e.button === 0) planner.setMove(w.x, w.y, s.you, myMods(s));
-    else if (e.button === 2) planner.setShot(w.x, w.y);
+    // Right-click always shoots. A tap or left-click uses the selected tool; Shoot
+    // goes back to Move after one shot, so "Shoot, tap target, tap destination" plans a beat.
+    if (e.button === 2 || (e.button === 0 && tool === 'shoot')) {
+      planner.setShot(w.x, w.y);
+      setTool('move');
+    } else if (e.button === 0) planner.setMove(w.x, w.y, s.you, myMods(s));
   }
 });
 
@@ -568,7 +590,7 @@ function handleKeys(): void {
     }
     if (s.stage !== 'plan' || !s.you.alive) continue;
     if (digit) planner.select(Number(digit) - 1);
-    if (k === 'Space' && !planner.toggleRoll()) toast('Set where this beat moves first (left-click), then roll');
+    if (k === 'Space' && !planner.toggleRoll()) toast(ROLL_HINT);
     if (k === 'Tab') planner.next();
     if (k === 'Backspace' || k === 'Delete') planner.clearBeat();
     if (k === 'Enter') toggleReady();
@@ -581,6 +603,15 @@ function resize(): void {
   dpr = Math.min(2, devicePixelRatio || 1);
   canvas.width = Math.round(innerWidth * dpr);
   canvas.height = Math.round(innerHeight * dpr);
+  // Measure the plan bar now (even while hidden) so the arena doesn't jump when
+  // the plan stage first opens. Rotating a phone re-measures it.
+  const pb = $('planbar');
+  const hidden = pb.classList.contains('hidden');
+  pb.style.visibility = 'hidden';
+  pb.classList.remove('hidden');
+  planBarSpace = Math.max(PLAN_BAR_SPACE, pb.offsetHeight + 16);
+  if (hidden) pb.classList.add('hidden');
+  pb.style.visibility = '';
 }
 addEventListener('resize', resize);
 resize();
@@ -598,7 +629,9 @@ function frame(): void {
   // living players keep room for the plan bar, the eliminated for their side panel.
   const live = s?.phase === 'live' && !!you?.inRound;
   const deadNow = live && !you!.alive;
-  view = fitView(innerWidth, innerHeight, live && !deadNow ? PLAN_BAR_SPACE : 0, deadNow ? Math.min(380, innerWidth * 0.5) : 0);
+  const pb = $('planbar');
+  if (!pb.classList.contains('hidden')) planBarSpace = Math.max(planBarSpace, pb.offsetHeight + 16);
+  view = fitView(innerWidth, innerHeight, live && !deadNow ? planBarSpace : 0, deadNow ? Math.min(380, innerWidth * 0.5) : 0);
   if (planning) flushPlan();
 
   const t = targetable();
