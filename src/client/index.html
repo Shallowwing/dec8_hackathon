@@ -22,14 +22,19 @@
       </div>
     </section>
 
-    <!-- Lobby -->
-    <section id="lobby" class="screen hidden">
-      <div class="card lobby-card">
-        <header class="lobby-head">
-          <h2>Lobby</h2>
+    <!-- Lobby: a full-screen room where everyone picks a team -->
+    <section id="lobby" class="lobby hidden">
+      <header class="lobby-top">
+        <div class="lobby-title">
+          <h2>Academic Arena</h2>
           <span id="bank-info" class="muted"></span>
-        </header>
-        <div id="teams" class="teams"></div>
+        </div>
+        <div class="lobby-count"><b id="lobby-count">0</b><span>players</span></div>
+        <button id="info-btn" class="info-btn" type="button" aria-label="How to play" title="How to play">i</button>
+      </header>
+      <p class="lobby-pick">Pick your team</p>
+      <div id="teams" class="teams"></div>
+      <footer class="lobby-foot">
         <div id="host-settings" class="settings">
           <label>Turns
             <select id="set-turns">
@@ -46,20 +51,25 @@
               <option value="4">4</option>
             </select>
           </label>
-          <button id="start" class="primary">Start round</button>
         </div>
-        <p id="lobby-note" class="muted"></p>
-        <details class="howto" open>
-          <summary>How a turn works</summary>
-          <ol>
-            <li><b>Answer</b> (20 s). Questions keep coming; answer as many as you can. Right answers give AP. A wrong answer costs you 3 seconds.</li>
-            <li><b>Plan</b> (25 s). Plan 5 beats. Every action costs AP: <b>moving 1 AP</b> a beat, <b>a shot 3 AP</b>, staying still is free. Ammo costs 3 AP for 2 bullets. Each beat: click or tap to move there; <b>right-click</b> (or the <b>Shoot</b> button, then tap) to shoot at a spot; <b>Space</b> or <b>Roll</b> to roll (dodges bullets). Your teammates see your plan; enemies don't.</li>
-            <li><b>Shoot</b>. Every plan plays out at the same time. Predict where the enemy will be.</li>
-          </ol>
-          <p>Every blob dies in <b>one hit</b>. A kill gives you <b>+2 AP</b> and <b>+200 score</b>; a right answer gives <b>+10 score</b>. Once you're out you keep answering for your team's pool and cast blessings and curses. The game ends when only one team is left, and <b>the team with the higher score wins</b>.</p>
-        </details>
-      </div>
+        <p id="lobby-note" class="lobby-note"></p>
+        <button id="start" class="primary start-btn">Start round</button>
+      </footer>
     </section>
+
+    <!-- How to play: opened from the i button in the lobby -->
+    <div id="howto" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="howto-title">
+      <div class="card howto">
+        <button id="howto-close" class="modal-close" type="button" aria-label="Close">&times;</button>
+        <h2 id="howto-title">How a turn works</h2>
+        <ol>
+          <li><b>Answer</b> (20 s). Questions keep coming; answer as many as you can. Right answers give AP. A wrong answer costs you 3 seconds.</li>
+          <li><b>Plan</b> (25 s). Plan 5 beats. Every action costs AP: <b>moving 1 AP</b> a beat, <b>a shot 3 AP</b>, staying still is free. Ammo costs 3 AP for 2 bullets. Each beat: click or tap to move there; <b>right-click</b> (or the <b>Shoot</b> button, then tap) to shoot at a spot; <b>Space</b> or <b>Roll</b> to roll (dodges bullets). Your teammates see your plan; enemies don't.</li>
+          <li><b>Shoot</b>. Every plan plays out at the same time. Predict where the enemy will be.</li>
+        </ol>
+        <p>Every blob dies in <b>one hit</b>. A kill gives you <b>+2 AP</b> and <b>+200 score</b>; a right answer gives <b>+10 score</b>. Once you're out you keep answering for your team's pool and cast blessings and curses. The game ends when only one team is left, and <b>the team with the higher score wins</b>.</p>
+      </div>
+    </div>
 
     <!-- Shown to everyone in a live round -->
     <div id="topbar" class="topbar hidden"></div>

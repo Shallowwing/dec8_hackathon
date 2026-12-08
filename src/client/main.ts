@@ -156,7 +156,10 @@ function renderLobby(): void {
   if (!lobby) return;
   const inLobby = lobby.phase === 'lobby';
   $('lobby').classList.toggle('hidden', !inLobby || !myId);
-  if (!inLobby) return;
+  if (!inLobby) {
+    $('howto').classList.add('hidden');
+    return;
+  }
   endMsg = null;
   $('end').classList.add('hidden');
   const l = lobby;
@@ -165,13 +168,21 @@ function renderLobby(): void {
   $('bank-info').textContent = `${l.bank.count} questions · ${l.bank.subjects.join(', ') || 'none'}${
     l.bank.curriculum ? ` · ${l.bank.curriculum}` : ''
   }`;
+  $('lobby-count').textContent = String(l.players.length);
+  $('teams').dataset.n = String(l.settings.teamCount);
   $('teams').innerHTML = TEAMS.slice(0, l.settings.teamCount)
     .map((t) => {
       const members = l.players.filter((p) => p.team === t.id);
-      return `<div class="team ${me?.team === t.id ? 'mine' : ''}" data-team="${t.id}" style="--c:${t.color}">
-        <h4>${t.name}</h4><ul>${members
-          .map((p) => `<li>${esc(p.name)}${p.id === l.hostId ? ' <span class="muted">host</span>' : ''}${p.id === myId ? ' <span class="muted">(you)</span>' : ''}</li>`)
-          .join('')}</ul></div>`;
+      const mine = me?.team === t.id;
+      return `<button type="button" class="team ${mine ? 'mine' : ''}" data-team="${t.id}" style="--c:${t.color}">
+        <div class="team-head"><h4>${t.name}</h4><span class="team-n">${members.length}</span></div>
+        <ul>${members
+          .map(
+            (p) =>
+              `<li class="${p.id === myId ? 'me' : ''}">${esc(p.name)}${p.id === l.hostId ? ' <span class="badge">host</span>' : ''}</li>`,
+          )
+          .join('')}</ul>
+        <span class="team-cta">${mine ? 'Your team' : 'Tap to join'}</span></button>`;
     })
     .join('');
   $('teams').querySelectorAll<HTMLElement>('.team').forEach((el) => {
@@ -184,8 +195,23 @@ function renderLobby(): void {
   turns.value = tv;
   tc.value = String(l.settings.teamCount);
   for (const el of [turns, tc, $<HTMLButtonElement>('start')]) (el as HTMLButtonElement).disabled = !isHost;
-  $('lobby-note').textContent = isHost ? 'You are the host. Click a team to join it.' : 'Click a team to join it. The host starts the round.';
+  // Only the host gets settings and Start; everyone else sees a waiting line.
+  $('host-settings').classList.toggle('hidden', !isHost);
+  $('start').classList.toggle('hidden', !isHost);
+  $('lobby-note').textContent = isHost ? 'You are the host. Start when everyone has a team.' : 'Waiting for the host to start the round…';
 }
+
+// How to play: a modal behind the i button, so the lobby stays clean.
+const howto = $('howto');
+const setHowto = (open: boolean): void => void howto.classList.toggle('hidden', !open);
+$('info-btn').onclick = () => setHowto(true);
+$('howto-close').onclick = () => setHowto(false);
+howto.onclick = (e) => {
+  if (e.target === howto) setHowto(false);
+};
+addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && !howto.classList.contains('hidden')) setHowto(false);
+});
 $<HTMLSelectElement>('set-turns').onchange = (e) =>
   net.send({ t: 'settings', maxTurns: Number((e.target as HTMLSelectElement).value) });
 $<HTMLSelectElement>('set-teams').onchange = (e) =>

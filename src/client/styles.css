@@ -69,27 +69,89 @@ button.primary:active:not(:disabled) { transform: translateY(2px); box-shadow: 0
 #join-form { display: flex; gap: 8px; }
 #join-form input { flex: 1; font-size: 16px; }
 
-.lobby-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 14px; }
-.lobby-head h2 { font-size: 26px; letter-spacing: 0.1em; text-transform: uppercase; }
-.teams { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 10px; }
-.team {
-  border: 2px solid color-mix(in srgb, var(--c) 60%, transparent); border-radius: 12px; padding: 10px;
-  min-height: 110px; cursor: pointer; border-top-width: 5px; border-top-color: var(--c);
-  background: color-mix(in srgb, var(--c) 12%, var(--paper-2));
+/* Lobby: a full-screen room, big team tiles you tap to join (game-show style). */
+.lobby {
+  position: fixed; inset: 0; z-index: 10; display: grid; grid-template-rows: auto auto 1fr auto; gap: 14px;
+  padding: 18px clamp(14px, 3vw, 36px) 18px; overflow-y: auto;
+  background:
+    radial-gradient(ellipse at 50% 30%, rgba(255, 246, 210, 0.92), rgba(245, 196, 107, 0.94) 70%),
+    repeating-linear-gradient(90deg, #e2a957 0 38px, #d99d4c 38px 40px);
 }
-.team:hover { background: color-mix(in srgb, var(--c) 22%, var(--paper-2)); }
-.team.mine { box-shadow: inset 0 0 0 2px var(--ink); }
-.team h4 { margin: 0 0 6px; color: color-mix(in srgb, var(--c) 45%, var(--ink)); font-family: var(--serif); font-size: 15px; text-transform: uppercase; letter-spacing: 0.1em; }
-.team li { list-style: none; font-size: 14px; padding: 3px 0; font-weight: 600; }
-.team ul { margin: 0; padding: 0; }
-.settings { display: flex; gap: 12px; align-items: end; margin-top: 16px; flex-wrap: wrap; }
+.lobby-top { display: flex; align-items: center; gap: 14px; }
+.lobby-title { display: grid; gap: 2px; margin-right: auto; min-width: 0; }
+.lobby-title h2 { font-size: clamp(22px, 3vw, 34px); letter-spacing: 0.12em; text-transform: uppercase; }
+.lobby-title .muted { font-size: 13px; font-weight: 600; }
+.lobby-count {
+  display: flex; align-items: baseline; gap: 6px; background: var(--ink); color: var(--lemon); border-radius: 999px;
+  padding: 6px 16px; font-weight: 700; font-size: 13px; white-space: nowrap;
+}
+.lobby-count b { font-family: var(--serif); font-size: 22px; font-variant-numeric: tabular-nums; }
+.info-btn {
+  width: 42px; height: 42px; padding: 0; border-radius: 50%; flex: none; font-family: var(--serif); font-style: italic;
+  font-size: 22px; font-weight: 700; background: var(--paper); border: 2px solid var(--edge); box-shadow: 0 3px 0 var(--edge);
+}
+.info-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--edge); }
+.lobby-pick { margin: 0; text-align: center; font-family: var(--serif); font-style: italic; font-size: clamp(18px, 2.4vw, 26px); color: var(--ink-soft); }
+
+.teams { display: grid; gap: clamp(10px, 1.6vw, 20px); grid-template-columns: repeat(2, 1fr); min-height: 0; }
+.teams[data-n='3'] { grid-template-columns: repeat(3, 1fr); }
+.teams[data-n='4'] { grid-template-columns: repeat(4, 1fr); }
+.team {
+  position: relative; display: flex; flex-direction: column; align-items: stretch; gap: 12px; text-align: left;
+  min-height: 180px; padding: 18px 18px 16px; border: none; border-radius: 22px; color: var(--ink);
+  background: linear-gradient(160deg, color-mix(in srgb, var(--c) 85%, #fff), var(--c));
+  box-shadow: 0 8px 0 color-mix(in srgb, var(--c) 70%, var(--ink)), 0 14px 28px var(--shadow);
+  transition: transform 0.08s, box-shadow 0.08s;
+}
+.team:hover:not(:disabled) { transform: translateY(-3px); border-color: transparent; }
+.team:active:not(:disabled) { transform: translateY(6px); box-shadow: 0 2px 0 color-mix(in srgb, var(--c) 70%, var(--ink)), 0 6px 12px var(--shadow); }
+.team.mine { outline: 4px solid var(--ink); outline-offset: -4px; }
+.team-head { display: flex; align-items: center; gap: 10px; }
+.team h4 { margin: 0; margin-right: auto; font-family: var(--serif); font-size: clamp(24px, 2.8vw, 36px); text-transform: uppercase; letter-spacing: 0.1em; }
+.team-n {
+  min-width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: rgba(58, 42, 34, 0.85);
+  color: var(--lemon); font-family: var(--serif); font-size: 20px; font-variant-numeric: tabular-nums;
+}
+.team ul { margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; align-content: flex-start; flex: 1; }
+.team li {
+  list-style: none; font-size: 16px; font-weight: 700; padding: 6px 12px; border-radius: 999px;
+  background: rgba(255, 251, 234, 0.75); display: inline-flex; align-items: center; gap: 6px;
+}
+.team li.me { background: var(--ink); color: var(--lemon); }
+.team .badge { font-size: 10px; text-transform: uppercase; letter-spacing: 0.1em; opacity: 0.7; }
+.team-cta { align-self: flex-start; font-size: 13px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; opacity: 0.7; }
+.team.mine .team-cta { opacity: 1; background: var(--ink); color: var(--lemon); padding: 4px 12px; border-radius: 999px; }
+
+.lobby-foot {
+  display: flex; align-items: center; gap: 16px; flex-wrap: wrap; background: var(--panel); border: 2px solid var(--edge);
+  border-radius: 18px; padding: 12px 16px; box-shadow: 0 8px 22px var(--shadow);
+}
+.settings { display: flex; gap: 12px; align-items: end; flex-wrap: wrap; }
 .settings label { display: grid; gap: 4px; font-size: 12px; color: var(--muted); font-weight: 600; }
-.settings .primary { margin-left: auto; padding: 11px 22px; }
-.howto { margin-top: 14px; color: var(--muted); font-size: 14px; background: rgba(245, 196, 107, 0.22); border-radius: 10px; padding: 10px 12px; }
-.howto summary { cursor: pointer; font-weight: 700; color: var(--ink); }
-.howto ol { padding-left: 18px; line-height: 1.6; margin: 8px 0; }
-.howto p { margin: 6px 0 0; line-height: 1.5; }
+.lobby-note { margin: 0; flex: 1; min-width: 180px; color: var(--muted); font-weight: 600; }
+.start-btn { margin-left: auto; font-size: 20px; padding: 14px 36px; border-radius: 14px; box-shadow: 0 5px 0 #b33d30; }
+.start-btn:active:not(:disabled) { transform: translateY(4px); box-shadow: 0 1px 0 #b33d30; }
+
+/* How to play modal */
+.modal { position: fixed; inset: 0; z-index: 30; display: grid; place-items: center; padding: 16px; background: rgba(58, 42, 34, 0.5); }
+.howto { position: relative; max-height: 88vh; overflow-y: auto; width: min(640px, 94vw); font-size: 15px; line-height: 1.55; }
+.howto h2 { font-size: 24px; letter-spacing: 0.06em; text-transform: uppercase; margin-bottom: 6px; padding-right: 40px; }
+.howto ol { padding-left: 20px; margin: 10px 0; }
+.howto li { margin-bottom: 6px; }
+.howto p { margin: 8px 0 0; color: var(--ink-soft); }
 .howto b { color: var(--text); font-weight: 700; }
+.modal-close {
+  position: absolute; top: 12px; right: 12px; width: 36px; height: 36px; padding: 0; border-radius: 50%;
+  font-size: 22px; line-height: 1; background: transparent;
+}
+@media (max-width: 700px) {
+  .teams, .teams[data-n='3'], .teams[data-n='4'] { grid-template-columns: 1fr; }
+  .teams[data-n='4'] { grid-template-columns: 1fr 1fr; }
+  .team { min-height: 110px; padding: 14px; gap: 8px; }
+  .team li { font-size: 14px; padding: 4px 10px; }
+  .lobby-count span { display: none; }
+  .start-btn { width: 100%; }
+}
 
 /* HUD */
 #hud, #dead { position: fixed; inset: 0; pointer-events: none; }
