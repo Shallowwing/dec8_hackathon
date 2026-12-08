@@ -1,0 +1,25 @@
+# Academic Arena
+
+> A free, browser-based classroom game that mixes curriculum quiz questions with a turn-based, top-down team arena. Students earn power by answering questions correctly, then plan moves and shots that all play out at once. Built for the dec8 hackathon.
+
+## How it works
+
+- A teacher opens the teacher page, creates a game and gets a 5-letter code. They choose teams or solo mode, the subjects, and can add their own questions.
+- Students open the main page, type the code and a name, and pick a team in the lobby.
+- Each turn has three stages:
+  1. **Answer** (20 s): questions keep coming. A right answer gives AP (action points) and 10 score; a wrong answer costs 3 seconds.
+  2. **Plan** (25 s): spend AP to plan 5 beats of moves, shots and dodging rolls. Teammates see your plan; enemies don't.
+  3. **Shoot**: every plan plays out at the same time on the server.
+- Everyone is knocked out by one hit. An elimination is worth 200 score. Knocked-out players keep answering questions to help their team with blessings and curses.
+- The round ends when one team is left; the team with the higher score wins.
+- Subjects in the starter question bank: English, Geography, Maths and Science. Every question records its source.
+
+## Pages
+
+- [Play (students)](https://dec8hackathon-production.up.railway.app/): join a game with the code from your teacher.
+- [Teacher page](https://dec8hackathon-production.up.railway.app/teacher.html): create and run a game for a class.
+
+## Notes
+
+- No account or download is needed; it runs in any modern browser, on computers, tablets and phones.
+- The server decides all results (answers, hits, scores), so the game can't be won by editing the page.
