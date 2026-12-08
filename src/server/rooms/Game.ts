@@ -34,6 +34,8 @@ export class Game {
       code,
       send: deps.send,
       teacherOnline: () => this.teacherId !== null,
+      // The teacher watches the arena: positions and scores only, never plans.
+      spectators: () => (this.teacherId ? [this.teacherId] : []),
       onRoundEnd: (r) => {
         this.lastResult = r;
         this.sendState();
@@ -104,7 +106,7 @@ export class Game {
         refused = r.setTeam(msg.id, msg.team);
         break;
       case 'teach_shuffle':
-        refused = r.shuffle();
+        refused = r.shuffle(msg.by);
         break;
       case 'teach_create':
       case 'teach_join':

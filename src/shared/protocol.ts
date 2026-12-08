@@ -65,7 +65,8 @@ export type TeacherMsg =
   | { t: 'teach_stop' }
   | { t: 'teach_kick'; id: string }
   | { t: 'teach_team'; id: string; team: number }
-  | { t: 'teach_shuffle' };
+  /** random: even teams at random. score: spread students out by last round's score. */
+  | { t: 'teach_shuffle'; by?: 'random' | 'score' };
 
 export type ClientMsg = StudentMsg | TeacherMsg;
 

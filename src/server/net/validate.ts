@@ -160,8 +160,10 @@ export function parseClientMsg(raw: string): ClientMsg | null {
       return isId(m.id) ? { t: 'teach_del_q', id: m.id } : null;
     case 'teach_start':
     case 'teach_stop':
-    case 'teach_shuffle':
       return { t: m.t };
+    case 'teach_shuffle':
+      if (m.by !== undefined && m.by !== 'random' && m.by !== 'score') return null;
+      return { t: 'teach_shuffle', ...(m.by ? { by: m.by as 'random' | 'score' } : {}) };
     case 'teach_kick':
       return isId(m.id) ? { t: 'teach_kick', id: m.id } : null;
     case 'teach_team':

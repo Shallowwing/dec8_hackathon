@@ -64,7 +64,7 @@ tests/            vitest; helpers.ts has makeRoom()/liveRoom()/kill()
 
 0. **Only the teacher runs a game.** Settings, start, stop, kick and teams are `teach_*` messages, accepted only from the connection that holds the game's key. Never give students a message that changes the game for everyone.
 1. **The server decides everything that matters.** AP, ammo, hits, score, answer correctness, cooldowns and pool balances change only on the server. The client sends *intent* (a plan, "buy X", "cast Y on Z", an answer) and draws what the server says. Never add a message that lets the client state an outcome.
-2. **Plans stay secret from enemies.** Only teammates receive `allyPlans`. Never put another team's plan in a snapshot.
+2. **Plans stay secret from enemies.** Only teammates receive `allyPlans`. Never put another team's plan in a snapshot. The teacher's spectator snapshot (`opts.spectators`) carries positions and scores only: no plans, AP, ammo or pool.
 3. **Answers never leave the server before the player answers.** `IssuedQuestion` must not contain `answerIndex`, `acceptedAnswers`, `numeric` or `verified`. There is a test for this.
 4. **Every new client message** gets a type in `protocol.ts`, a parser case in `net/validate.ts`, a handler in `Room.handle`, and a test for bad input.
 5. **Every AP change goes through `Economy` or `TeamPool`.** Never write `pool.balance` or `p.ap` directly outside those modules (the only exceptions are `AbilityManager.apply` for AP Drain, `Room.eliminate` zeroing AP after the death transfer, and `resetForRound`). Keep check-and-spend in one synchronous call: no `await` between checking a balance and spending it.
@@ -91,4 +91,4 @@ tests/            vitest; helpers.ts has makeRoom()/liveRoom()/kill()
 
 ## Known gaps / next steps
 
-See "Not built yet" in `docs/DESIGN.md`. Biggest ones: objectives (capture zones), students reconnecting after a refresh, a projector view for the teacher, saving games across restarts, and replacing the starter question bank with questions from the curriculum source your school designates.
+See "Not built yet" in `docs/DESIGN.md`. Biggest ones: objectives (capture zones), students reconnecting after a refresh, saving games across restarts, and replacing the starter question bank with questions from the curriculum source your school designates.

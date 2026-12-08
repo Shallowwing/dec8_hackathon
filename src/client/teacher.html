@@ -36,7 +36,22 @@
         </div>
       </header>
 
-      <!-- Live round -->
+      <!-- Arena screen: what the class sees on the projector. Positions and scores only, never plans. -->
+      <section id="arena-view" class="t-arena hidden">
+        <div id="arena-stage" class="t-arena-stage">
+          <div id="arena-top" class="t-arena-top"></div>
+          <canvas id="arena"></canvas>
+          <div id="arena-feed" class="t-arena-feed"></div>
+          <button id="fullscreen" type="button" class="t-fs">Full screen</button>
+        </div>
+        <aside class="t-side">
+          <h2>Leaderboard</h2>
+          <div id="side-teams" class="t-side-teams"></div>
+          <ol id="side-board" class="t-side-board"></ol>
+        </aside>
+      </section>
+
+      <!-- Live round details -->
       <section id="live" class="card t-live hidden">
         <div class="t-live-head">
           <h2 id="live-title"></h2>
@@ -77,7 +92,11 @@
         <!-- Students -->
         <section class="card">
           <div class="t-row"><h2>Students <span id="student-count" class="muted"></span></h2>
-            <button id="shuffle" type="button">Shuffle teams</button></div>
+            <div class="t-row" id="team-tools">
+              <button id="shuffle" type="button" title="Even teams at random">Shuffle</button>
+              <button id="balance" type="button" title="Spread students out by last round's score">Balance by score</button>
+            </div></div>
+          <p id="balance-note" class="t-warn hidden"></p>
           <p id="students-empty" class="muted">Nobody has joined yet. Students go to this site and type the code.</p>
           <div id="students"></div>
         </section>

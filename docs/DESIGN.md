@@ -11,7 +11,9 @@ All numbers below live in `src/shared/constants.ts` and `src/shared/catalog.ts`.
 - **Only the teacher** chooses the settings and starts or stops a round. There is no student host.
 - **Modes:** *Teams* (2-4 teams; students pick a team, or the teacher moves or shuffles them) or *Solo* (everyone for themselves: each student is their own team, spread evenly around the arena's edge; the highest score wins when one student is left).
 - **Questions:** the teacher picks subjects from the server's bank (which the admin page filters first), and can write their own multiple-choice or short-answer questions. Teacher questions go through the same `verifyQuestion()` as every other question, are marked as verified by the teacher, and exist only in that game. "Only use my own questions" turns the bank off.
-- **Dashboard:** during a round the teacher sees the stage, the timer and every student's score, kills, answers and accuracy, and can stop the round. The last round's results stay on the page.
+- **Arena screen:** during a round the teacher page shows the arena live (made for a projector, with a Full screen button) and a leaderboard on the right: each team's score, how many are still standing, kills and points from answers, plus every student ranked by score. The teacher is a **spectator**: the server sends them every player's position and the hit/elimination events, but **never plans, AP, ammo or the team pool**, and they can't act in the round. (Players already see each other's positions, so the projector gives nothing away; plans stay secret.)
+- **Dashboard:** under the arena, every student's score, kills, answers and accuracy, and a Stop button. The last round's results stay on the page.
+- **Balancing teams:** the lobby warns when team sizes differ by more than one. *Shuffle* deals even teams at random; *Balance by score* snake-drafts students by last round's score (1st, 2nd, then back) so the strongest are spread across teams.
 - Optional `TEACHER_PASSWORD` (env var): when set, creating a game needs it.
 
 ## A round
@@ -120,6 +122,7 @@ Casting is allowed during the answer and plan stages. Every effect lasts until t
 | Living players casting | `only_eliminated_players_can_cast` | `AbilityManager.validate` |
 | Seeing through Fog | Hidden enemies are never sent to a fogged player | `Room.sendSnapshots` |
 | Students starting or changing a game | No student message can do it; only the teacher's connection (checked by key) can | `rooms/Game.ts`, `index.ts` |
+| The projector leaking plans | The teacher's spectator snapshot has no plans, AP, ammo or pool (tested) | `Room.sendSnapshots` |
 | Guessing a teacher's key to take over a game | 18 random bytes, compared in constant time | `Game.keyMatches` |
 | Joining someone else's game by guessing codes | 31^5 ≈ 29 million codes, messages are rate-limited, and the teacher can remove anyone | `GameRegistry`, `Game` |
 | Leaving to deny a kill | A leaver counts as eliminated until the round ends | `Room.removePlayer` |
@@ -136,5 +139,4 @@ Casting is allowed during the answer and plan stages. Every effect lasts until t
 
 - Objectives (capture zones).
 - Students reconnecting to their game after a refresh (teachers already can).
-- A spectator view of the arena for the teacher to put on a projector.
 - Saving games and teacher questions across server restarts (everything is in memory now).

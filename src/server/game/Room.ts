@@ -32,6 +32,11 @@ export interface RoomOptions {
   send(playerId: string, msg: ServerMsg): void;
   /** Whether the teacher has the game open (shown in the lobby). */
   teacherOnline?: () => boolean;
+  /**
+   * Connections that watch without playing (the teacher's arena screen). They get
+   * every player's position and the events, but never plans, AP, ammo or the pool.
+   */
+  spectators?: () => readonly string[];
   /** Called with the final scores when a round ends (the teacher's dashboard keeps it). */
   onRoundEnd?: (result: EndMsg) => void;
   eligibleQuestions(): readonly Question[];
@@ -175,8 +180,12 @@ export class Room {
     return null;
   }
 
-  /** Deals students into teams at random, as evenly as possible. */
-  shuffle(): string | null {
+  /**
+   * Deals students into teams as evenly as possible. 'random' shuffles; 'score'
+   * snake-drafts by last round's score (1st, 2nd, 3rd... then back), so the
+   * strongest players are spread out. New students count as 0.
+   */
+  shuffle(by: 'random' | 'score' = 'random'): string | null {
     if (this.round.phase !== 'lobby') return 'round_in_progress';
     if (this.settings.mode === 'solo') return 'solo_mode';
     const list = this.connected();
@@ -184,7 +193,15 @@ export class Room {
       const j = Math.floor(this.rng() * (i + 1));
       [list[i], list[j]] = [list[j], list[i]];
     }
-    list.forEach((p, i) => (p.team = i % this.settings.teamCount));
+    const n = this.settings.teamCount;
+    if (by === 'score') {
+      list.sort((a, b) => playerScore(b) - playerScore(a));
+      list.forEach((p, i) => {
+        const round = Math.floor(i / n);
+        const k = i % n;
+        p.team = round % 2 === 0 ? k : n - 1 - k;
+      });
+    } else list.forEach((p, i) => (p.team = i % n));
     this.broadcastLobby();
     return null;
   }
@@ -577,8 +594,10 @@ export class Room {
     this.opts.send(p.id, { t: 'denied', action, reason, ...(retryInMs !== undefined ? { retryInMs } : {}) });
   }
 
+  /** To every connected player, and to spectators (who see the same public messages). */
   private broadcast(msg: ServerMsg): void {
     for (const p of this.players.values()) if (p.connected) this.opts.send(p.id, msg);
+    for (const id of this.opts.spectators?.() ?? []) this.opts.send(id, msg);
   }
 
   broadcastLobby(): void {
@@ -665,6 +684,16 @@ export class Room {
         pool: p.inRound && !p.alive && this.round.phase === 'live' ? this.poolView(p) : null,
         allyPlans,
       });
+    }
+    // Spectators: everyone's position and the scores. No plans, no AP or ammo, no pool.
+    const watchers = this.opts.spectators?.() ?? [];
+    if (watchers.length && this.round.phase !== 'lobby') {
+      const view: SnapMsg = {
+        t: 'snap', tick: this.tick, phase: this.round.phase, stage, turn: this.round.turn,
+        maxTurns: this.round.maxTurns, ticksLeft, execTick, players: pubs, bullets, teams,
+        you: null, pool: null, allyPlans: [],
+      };
+      for (const id of watchers) this.opts.send(id, view);
     }
   }
 }

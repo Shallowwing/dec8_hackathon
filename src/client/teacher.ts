@@ -2,8 +2,12 @@
 // mode and questions, manage students, start and stop rounds, and watch the
 // scores live. The server checks every action; this page only asks.
 import { fmtAp, teamDef } from '../shared/constants';
-import type { CustomQuestionInput, Difficulty, EndMsg, ServerMsg, TeacherMsg, TeacherStateMsg } from '../shared/protocol';
+import type {
+  CustomQuestionInput, Difficulty, EndMsg, ServerMsg, SnapMsg, TeacherMsg, TeacherStateMsg,
+} from '../shared/protocol';
 import { Net } from './net';
+import { draw, fitView } from './render';
+import { World } from './world';
 
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
@@ -13,6 +17,8 @@ const SAVED = 'aa-teacher-game';
 
 let state: TeacherStateMsg | null = null;
 let connected = false;
+/** The arena as the server shows it to spectators: positions, bullets, scores. No plans. */
+const world = new World();
 
 const REASONS: Record<string, string> = {
   wrong_password: 'Wrong password',
@@ -89,8 +95,18 @@ function onMessage(m: ServerMsg): void {
       break;
     case 'teach_state':
       state = m;
+      if (m.phase === 'lobby') world.reset();
       render();
       break;
+    case 'snap':
+      world.onSnap(m);
+      break;
+    case 'ev': {
+      const players = world.latest?.players ?? [];
+      const p = (id: string) => players.find((x) => x.id === id);
+      world.addEvents(m.list, (id) => p(id)?.name ?? '?', (id) => teamDef(p(id)?.team ?? 0).color, null);
+      break;
+    }
     case 'denied':
       if (m.action === 'teach_join') {
         // The game is gone (server restarted, or it sat empty too long).
@@ -126,6 +142,7 @@ function render(): void {
           : `Turn ${s.turn}${s.settings.maxTurns ? ` of ${s.settings.maxTurns}` : ''} · ${STAGES[s.stage ?? 'quiz']} · ${s.secondsLeft}s`;
 
   $('live').classList.toggle('hidden', lobby);
+  $('arena-view').classList.toggle('hidden', lobby);
   $('setup').classList.toggle('locked', !lobby);
   renderSettings(s, lobby);
   renderStudents(s, lobby);
@@ -144,7 +161,7 @@ function renderSettings(s: TeacherStateMsg, lobby: boolean): void {
     ? 'Every student plays on their own. The highest score wins when one student is left.'
     : 'Students play in teams. The team with the higher score wins when one team is left.';
   $('teams-field').classList.toggle('hidden', solo);
-  $('shuffle').classList.toggle('hidden', solo);
+  $('team-tools').classList.toggle('hidden', solo || !lobby);
   setSelect('team-count', String(s.settings.teamCount), !lobby);
   setSelect('max-turns', String(s.settings.maxTurns), !lobby);
   const start = $<HTMLButtonElement>('start');
@@ -168,6 +185,13 @@ function setSelect(id: string, value: string, disabled: boolean): void {
 
 function renderStudents(s: TeacherStateMsg, lobby: boolean): void {
   const online = s.players.filter((p) => p.connected);
+  // Uneven teams: say so, with the sizes, so the teacher can fix it before starting.
+  const sizes = Array.from({ length: s.settings.teamCount }, (_, t) => online.filter((p) => p.team === t).length);
+  const uneven = s.settings.mode === 'teams' && lobby && online.length > 1 && Math.max(...sizes) - Math.min(...sizes) > 1;
+  $('balance-note').classList.toggle('hidden', !uneven);
+  if (uneven) {
+    $('balance-note').textContent = `Teams are uneven: ${sizes.map((n, t) => `${teamDef(t).name} ${n}`).join(' · ')}. Press Shuffle or Balance by score.`;
+  }
   $('student-count').textContent = online.length ? `(${online.length})` : '';
   $('students-empty').classList.toggle('hidden', online.length > 0);
   const solo = s.settings.mode === 'solo';
@@ -313,7 +337,16 @@ $('start').onclick = () => send({ t: 'teach_start' });
 $('stop').onclick = () => {
   if (confirm('Stop the game for everyone? This round will not count.')) send({ t: 'teach_stop' });
 };
-$('shuffle').onclick = () => send({ t: 'teach_shuffle' });
+$('shuffle').onclick = () => send({ t: 'teach_shuffle', by: 'random' });
+$('balance').onclick = () => send({ t: 'teach_shuffle', by: 'score' });
+$('fullscreen').onclick = () => {
+  const el = $('arena-view');
+  if (document.fullscreenElement) void document.exitFullscreen();
+  else void el.requestFullscreen?.();
+};
+document.addEventListener('fullscreenchange', () => {
+  $('fullscreen').textContent = document.fullscreenElement ? 'Exit full screen' : 'Full screen';
+});
 $<HTMLInputElement>('custom-only').onchange = (e) =>
   send({ t: 'teach_settings', customOnly: (e.target as HTMLInputElement).checked });
 $('copy-link').onclick = async () => {
@@ -382,5 +415,74 @@ $<HTMLFormElement>('q-form').onsubmit = (e) => {
   }, 100);
   setTimeout(() => clearInterval(check), 3000);
 };
+
+// ---------------------------------------------------------------- arena screen
+
+const canvas = $<HTMLCanvasElement>('arena');
+const ctx = canvas.getContext('2d')!;
+const STAGE_NAME: Record<string, string> = { quiz: 'Answer', plan: 'Plan', exec: 'Shoot' };
+
+function arenaFrame(): void {
+  const s = world.latest;
+  if (!$('arena-view').classList.contains('hidden') && s && state) {
+    const box = $('arena-stage');
+    const dpr = Math.min(2, devicePixelRatio || 1);
+    const w = box.clientWidth;
+    const h = box.clientHeight;
+    if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
+      canvas.width = Math.round(w * dpr);
+      canvas.height = Math.round(h * dpr);
+    }
+    world.prune();
+    // A spectator: no player of our own, no plans, nothing to target.
+    draw(ctx, fitView(w, h), world, {
+      myId: null, dead: false, fogCenter: null, targetable: null, hoverId: null, plans: [], reach: null,
+    }, dpr);
+    renderArenaSide(s, state);
+  }
+  requestAnimationFrame(arenaFrame);
+}
+requestAnimationFrame(arenaFrame);
+
+let sideSig = '';
+function renderArenaSide(s: SnapMsg, st: TeacherStateMsg): void {
+  const secs = Math.ceil(s.ticksLeft / 30);
+  const turn = s.maxTurns > 0 ? `Turn ${s.turn}/${s.maxTurns}` : `Turn ${s.turn}`;
+  const top =
+    s.phase === 'countdown'
+      ? `Starting in ${secs}`
+      : s.phase === 'ended'
+        ? 'Round over'
+        : `${turn} · ${STAGE_NAME[s.stage ?? 'quiz']}${s.stage === 'exec' ? '' : ` · ${secs}s`}`;
+  const feed = world.feed.map((f) => `<div style="--c:${f.color}">${esc(f.text)}</div>`).join('');
+  const solo = st.settings.mode === 'solo';
+  // Team balance: who is still standing and each team's share of the points.
+  const teams = s.teams.filter((t) => t.members > 0);
+  const maxScore = Math.max(1, ...teams.map((t) => t.total));
+  const teamHtml = solo
+    ? ''
+    : teams
+        .map(
+          (t) => `<div class="t-sideteam" style="--c:${teamDef(t.id).color}">
+          <div class="top"><span>${teamDef(t.id).name}</span><b>${t.total}</b></div>
+          <small>${t.alive}/${t.members} standing · ${t.eliminations} kills · ${t.academic} from answers</small>
+          <div class="t-bar"><i style="width:${Math.round((100 * t.total) / maxScore)}%"></i></div></div>`,
+        )
+        .join('');
+  const board = [...s.players]
+    .sort((a, b) => b.score - a.score || a.name.localeCompare(b.name))
+    .map(
+      (p, i) =>
+        `<li class="${p.alive ? '' : 'out'}"><span class="rank">${i + 1}</span><span class="dot" style="--c:${teamDef(p.team).color}"></span><span class="nm">${esc(p.name)}</span><b>${p.score}</b></li>`,
+    )
+    .join('');
+  const sig = top + feed + teamHtml + board;
+  if (sig === sideSig) return;
+  sideSig = sig;
+  $('arena-top').textContent = top;
+  $('arena-feed').innerHTML = feed;
+  $('side-teams').innerHTML = teamHtml;
+  $('side-board').innerHTML = board;
+}
 
 rejoinOrCreateScreen();

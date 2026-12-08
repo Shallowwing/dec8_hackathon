@@ -312,3 +312,74 @@ describe("the teacher's questions", () => {
     expect(parseClientMsg(JSON.stringify({ t: 'teach_add_q', q: mcq({ prompt: 'x'.repeat(501) }) }))).toBeNull();
   });
 });
+
+describe("the teacher's arena screen", () => {
+  function live() {
+    const s = setup();
+    const g = s.reg.create()!;
+    g.attachTeacher('t1');
+    for (let i = 0; i < 4; i++) {
+      g.room.addPlayer(`s${i}`, `S${i}`);
+      g.handleTeacher({ t: 'teach_team', id: `s${i}`, team: i % 2 });
+    }
+    g.handleTeacher({ t: 'teach_start' });
+    s.tick(ms2t(ROUND.countdownMs) + 1);
+    return { ...s, g };
+  }
+
+  it('sees every player, but never plans, AP, ammo or the team pool', () => {
+    const { g, tick, inbox } = live();
+    // Move to planning and give someone a plan.
+    while (g.room.stage !== 'plan') tick(1);
+    g.room.players.get('s0')!.ap = 50;
+    g.room.handle('s0', { t: 'plan', plan: [{ to: [300, 300], shoot: [900, 500], roll: false }] });
+    tick(4);
+    const snaps = (inbox.get('t1') ?? []).filter((m): m is Extract<ServerMsg, { t: 'snap' }> => m.t === 'snap');
+    const snap = snaps.at(-1)!;
+    expect(snap.players).toHaveLength(4);
+    expect(snap.allyPlans).toEqual([]);
+    expect(snap.you).toBeNull();
+    expect(snap.pool).toBeNull();
+    const text = JSON.stringify(snaps);
+    // No plan contents anywhere (beats have "to" and "shoot" fields).
+    expect(text).not.toMatch(/"shoot"|"to":/);
+    expect(text).not.toContain('"ammo"');
+    expect(text).not.toContain('"ap"');
+  });
+
+  it('gets the hit and elimination events', () => {
+    const { g, tick, inbox } = live();
+    (g.room as unknown as { eliminate(p: unknown, k: string | null): void }).eliminate(g.room.players.get('s0'), 's1');
+    tick(1);
+    const evs = (inbox.get('t1') ?? []).filter((m) => m.t === 'ev');
+    expect(JSON.stringify(evs)).toContain('"elim"');
+  });
+
+  it('gets no arena snapshots while in the lobby', () => {
+    const { reg, tick, inbox } = setup();
+    const g = reg.create()!;
+    g.attachTeacher('t1');
+    g.room.addPlayer('s0', 'A');
+    tick(10);
+    expect((inbox.get('t1') ?? []).some((m) => m.t === 'snap')).toBe(false);
+  });
+});
+
+describe('balancing teams', () => {
+  it("'Balance by score' spreads the strongest students across teams", () => {
+    const { reg } = setup();
+    const g = reg.create()!;
+    g.attachTeacher('t1');
+    const scores = [50, 40, 30, 20];
+    scores.forEach((sc, i) => {
+      g.room.addPlayer(`s${i}`, `S${i}`);
+      g.room.players.get(`s${i}`)!.stats.correct = sc / 10;
+    });
+    g.handleTeacher({ t: 'teach_shuffle', by: 'score' });
+    const team = (id: string) => g.room.players.get(id)!.team;
+    // Snake draft: 1st and 4th together, 2nd and 3rd together.
+    expect(team('s0')).toBe(team('s3'));
+    expect(team('s1')).toBe(team('s2'));
+    expect(team('s0')).not.toBe(team('s1'));
+  });
+});

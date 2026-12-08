@@ -66,6 +66,38 @@ button.danger { background: #b33d30; color: #fff1e8; border-color: #b33d30; }
 .t-table td { border-top: 1px solid var(--line); padding: 6px; }
 .t-table tr.out td { opacity: 0.6; }
 
+/* Arena screen: the map with the leaderboard on the right. */
+.t-arena { display: grid; grid-template-columns: 1fr 300px; gap: 12px; height: min(78vh, 760px); }
+.t-arena-stage { position: relative; border-radius: 16px; overflow: hidden; background: #c98f45; box-shadow: 0 8px 22px var(--shadow); }
+.t-arena-stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.t-arena-top {
+  position: absolute; top: 10px; left: 50%; transform: translateX(-50%); z-index: 1; background: var(--panel); border-radius: 999px;
+  padding: 6px 18px; font-family: var(--serif); font-weight: 700; font-size: 18px; white-space: nowrap; box-shadow: 0 6px 18px var(--shadow);
+}
+.t-arena-feed { position: absolute; left: 10px; top: 10px; z-index: 1; display: grid; gap: 4px; font-size: 13px; pointer-events: none; }
+.t-arena-feed div { background: var(--panel); padding: 4px 10px; border-radius: 8px; border-left: 4px solid var(--c); font-weight: 600; }
+.t-fs { position: absolute; right: 10px; bottom: 10px; z-index: 1; font-size: 13px; padding: 5px 10px; }
+.t-side { background: var(--panel); border: 2px solid var(--edge); border-radius: 16px; padding: 14px; overflow: auto; display: grid; align-content: start; gap: 10px; box-shadow: 0 8px 22px var(--shadow); }
+.t-side h2 { font-size: 20px; }
+.t-side-teams { display: grid; gap: 8px; }
+.t-sideteam { border-left: 5px solid var(--c); padding: 4px 0 4px 10px; }
+.t-sideteam .top { display: flex; justify-content: space-between; font-weight: 700; }
+.t-sideteam .top b { font-family: var(--serif); font-size: 18px; }
+.t-sideteam small { color: var(--muted); }
+.t-bar { height: 6px; border-radius: 3px; background: rgba(58, 42, 34, 0.12); margin-top: 4px; overflow: hidden; }
+.t-bar i { display: block; height: 100%; background: var(--c); }
+.t-side-board { list-style: none; margin: 0; padding: 0; display: grid; gap: 3px; font-variant-numeric: tabular-nums; }
+.t-side-board li { display: flex; align-items: center; gap: 6px; padding: 3px 0; font-weight: 600; border-top: 1px solid var(--line); }
+.t-side-board li .rank { width: 22px; color: var(--muted); font-size: 12px; }
+.t-side-board li b { margin-left: auto; }
+.t-side-board li.out { opacity: 0.5; }
+.t-side-board li.out .nm { text-decoration: line-through; }
+.t-warn { margin: 0; background: rgba(230, 87, 71, 0.15); border-left: 4px solid #b33d30; padding: 6px 10px; border-radius: 6px; font-size: 13px; font-weight: 600; }
+/* Full screen for the projector: the whole arena screen fills the display. */
+.t-arena:fullscreen { height: 100vh; padding: 12px; background: #e2a957; grid-template-columns: 1fr 340px; }
+
 @media (max-width: 980px) {
+  .t-arena { grid-template-columns: 1fr; height: auto; }
+  .t-arena-stage { height: 60vh; }
   .t-grid { grid-template-columns: 1fr; }
 }
