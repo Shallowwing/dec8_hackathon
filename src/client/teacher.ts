@@ -3,8 +3,10 @@
 // scores live. The server checks every action; this page only asks.
 import { fmtAp, teamDef } from '../shared/constants';
 import type {
-  CustomQuestionInput, Difficulty, EndMsg, ServerMsg, SnapMsg, TeacherMsg, TeacherStateMsg,
+  CustomQuestionInput, Difficulty, EndMsg, QuestionSet, ServerMsg, SnapMsg, TeacherMsg, TeacherStateMsg,
 } from '../shared/protocol';
+import { AI_PROMPT, parseQuestions, type ImportResult } from './importQuestions';
+import { MAX_GAME_QUESTIONS, SetLibrary, exportSet, type GameSetChoice } from './questionSets';
 import { Net } from './net';
 import { draw, fitView } from './render';
 import { World } from './world';
@@ -26,7 +28,7 @@ const REASONS: Record<string, string> = {
   round_in_progress: 'Not while a round is running',
   need_players_on_two_teams: 'Students need to be on at least two teams',
   need_two_players: 'Solo needs at least two students',
-  no_questions: 'There are no questions to use. Pick other subjects or add your own',
+  no_questions: 'There are no questions to use. Tick the Fun quiz or one of your question sets',
   not_running: 'No round is running',
   solo_mode: 'Not in solo mode',
   no_such_player: 'That student has left',
@@ -117,7 +119,8 @@ function onMessage(m: ServerMsg): void {
         $('create-error').textContent = reasonText(m.reason);
         $<HTMLButtonElement>('create-form').querySelector('button')!.disabled = false;
       } else if (m.action === 'teach_add_q') {
-        $('q-error').textContent = reasonText(m.reason);
+        if (syncing) syncRefused.push(reasonText(m.reason));
+        else $('q-error').textContent = reasonText(m.reason);
       } else toast(reasonText(m.reason));
       break;
   }
@@ -233,14 +236,14 @@ function renderStudents(s: TeacherStateMsg, lobby: boolean): void {
 
 function renderQuestions(s: TeacherStateMsg): void {
   const q = s.questions;
+  const choice = lib.choice(s.code);
   $('q-count').textContent = `· ${q.count} in this game`;
+  renderSets(s, choice);
+  $('bank-subjects').classList.toggle('hidden', !choice.fun);
   const picked = new Set((q.subjects ?? []).map((x) => x.toLowerCase()));
   const subjHtml =
     q.available
-      .map(
-        (sub) =>
-          `<label><input type="checkbox" value="${esc(sub)}" ${picked.has(sub.toLowerCase()) ? 'checked' : ''} ${q.customOnly ? 'disabled' : ''}/> ${esc(sub)}</label>`,
-      )
+      .map((sub) => `<label><input type="checkbox" value="${esc(sub)}" ${picked.has(sub.toLowerCase()) ? 'checked' : ''}/> ${esc(sub)}</label>`)
       .join('') || '<span class="muted">The question bank is empty.</span>';
   const subjects = $('subjects');
   if (subjects.dataset.sig !== subjHtml) {
@@ -253,23 +256,53 @@ function renderQuestions(s: TeacherStateMsg): void {
       };
     });
   }
-  $<HTMLInputElement>('custom-only').checked = q.customOnly;
   $('subject-list').innerHTML = q.available.map((sub) => `<option value="${esc(sub)}">`).join('');
+}
 
-  const listHtml = q.custom
-    .map(
-      (c) => `<li><div><b>${esc(c.prompt)}</b><small class="muted">${esc(c.subject)} · ${DIFF[c.difficulty]} · answer: ${esc(c.answer)}</small></div>
-      <button type="button" class="kick" data-del="${c.id}" title="Delete" aria-label="Delete question">&times;</button></li>`,
-    )
-    .join('');
-  const list = $('custom-list');
-  if (list.dataset.sig !== listHtml) {
-    list.dataset.sig = listHtml;
-    list.innerHTML = listHtml;
-    list.querySelectorAll<HTMLButtonElement>('[data-del]').forEach((b) => {
-      b.onclick = () => send({ t: 'teach_del_q', id: b.dataset.del! });
+/** The set list: the built-in Fun quiz, then this browser's sets, each with a tick for this game. */
+function renderSets(s: TeacherStateMsg, choice: GameSetChoice): void {
+  const sets = lib.all();
+  const row = (on: boolean, data: string, name: string, info: string, tools: string) =>
+    `<div class="set-row ${on ? 'on' : ''}"><label><input type="checkbox" ${data} ${on ? 'checked' : ''}/><span>${name}</span></label><small>${info}</small>${tools}</div>`;
+  const html =
+    row(choice.fun, 'data-fun', 'Fun quiz <span class="tag">built in</span>', `${s.questions.bankCount} questions`, '') +
+    sets
+      .map((set) =>
+        row(
+          choice.sets.includes(set.id),
+          `data-set="${set.id}"`,
+          esc(set.name),
+          `${set.questions.length} question${set.questions.length === 1 ? '' : 's'}`,
+          `<button type="button" data-view="${set.id}">View</button><button type="button" data-export="${set.id}" title="Download as a file to share">Export</button><button type="button" class="kick" data-delset="${set.id}" title="Delete set" aria-label="Delete set">&times;</button>`,
+        ),
+      )
+      .join('');
+  const el = $('sets');
+  if (el.dataset.sig !== html) {
+    el.dataset.sig = html;
+    el.innerHTML = html;
+    el.querySelector<HTMLInputElement>('[data-fun]')!.onchange = (e) => changeChoice({ fun: (e.target as HTMLInputElement).checked });
+    el.querySelectorAll<HTMLInputElement>('input[data-set]').forEach((box) => {
+      box.onchange = () => {
+        const c = lib.choice(s.code);
+        const id = box.dataset.set!;
+        changeChoice({ sets: box.checked ? [...c.sets, id] : c.sets.filter((x) => x !== id) });
+      };
     });
+    el.querySelectorAll<HTMLButtonElement>('[data-view]').forEach((b) => (b.onclick = () => openSetView(b.dataset.view!)));
+    el.querySelectorAll<HTMLButtonElement>('[data-export]').forEach((b) => (b.onclick = () => downloadSet(b.dataset.export!)));
+    el.querySelectorAll<HTMLButtonElement>('[data-delset]').forEach((b) => (b.onclick = () => deleteSet(b.dataset.delset!)));
   }
+  $('set-list').innerHTML = sets.map((set) => `<option value="${esc(set.name)}">`).join('');
+  const { cut } = lib.questionsFor(choice);
+  $('sets-note').textContent = syncing
+    ? 'Updating the game…'
+    : !choice.fun && !choice.sets.length
+      ? 'Tick at least one set to start a game.'
+      : cut
+        ? `Only the first ${MAX_GAME_QUESTIONS} questions of your ticked sets fit in one game.`
+        : syncNote;
+  if (viewing) renderSetView();
 }
 
 function renderLive(s: TeacherStateMsg): void {
@@ -347,8 +380,6 @@ $('fullscreen').onclick = () => {
 document.addEventListener('fullscreenchange', () => {
   $('fullscreen').textContent = document.fullscreenElement ? 'Exit full screen' : 'Full screen';
 });
-$<HTMLInputElement>('custom-only').onchange = (e) =>
-  send({ t: 'teach_settings', customOnly: (e.target as HTMLInputElement).checked });
 $('copy-link').onclick = async () => {
   if (!state) return;
   const link = `${location.origin}/?code=${state.code}`;
@@ -401,19 +432,253 @@ $<HTMLFormElement>('q-form').onsubmit = (e) => {
     if (!accepted.length) return void ($('q-error').textContent = 'Write at least one accepted answer.');
     q = { type: 'short', prompt, subject, difficulty, accepted };
   }
-  const before = state?.questions.custom.length ?? 0;
-  send({ t: 'teach_add_q', q });
-  // Clear the form once the server has accepted it.
-  const check = setInterval(() => {
-    if ((state?.questions.custom.length ?? 0) > before) {
-      clearInterval(check);
-      $<HTMLTextAreaElement>('q-prompt').value = '';
-      document.querySelectorAll<HTMLInputElement>('.q-choice-text').forEach((el) => (el.value = ''));
-      $<HTMLInputElement>('q-accepted').value = '';
-      toast('Question added', true);
+  if (!state) return;
+  const set = lib.addTo($<HTMLInputElement>('q-set').value.trim() || 'My questions', [q]);
+  const c = lib.choice(state.code);
+  changeChoice({ sets: c.sets.includes(set.id) ? c.sets : [...c.sets, set.id] });
+  $<HTMLTextAreaElement>('q-prompt').value = '';
+  document.querySelectorAll<HTMLInputElement>('.q-choice-text').forEach((el) => (el.value = ''));
+  $<HTMLInputElement>('q-accepted').value = '';
+  toast(`Added to "${set.name}"`, true);
+};
+
+// ---- question sets (saved in this browser) and keeping the game in step with the ticked ones
+
+const lib = new SetLibrary(localStorage);
+let viewing: string | null = null;
+
+/** Teacher messages sent a few at a time, so big changes stay under the server's rate limit. */
+const outbox: TeacherMsg[] = [];
+let pumping = false;
+let onDrained: (() => void) | null = null;
+function sendPaced(list: TeacherMsg[], done?: () => void): void {
+  outbox.push(...list);
+  if (done) onDrained = done;
+  if (pumping) return;
+  pumping = true;
+  const pump = () => {
+    const m = outbox.shift();
+    if (!m) {
+      pumping = false;
+      const d = onDrained;
+      onDrained = null;
+      d?.();
+      return;
     }
-  }, 100);
-  setTimeout(() => clearInterval(check), 3000);
+    send(m);
+    setTimeout(pump, 25);
+  };
+  pump();
+}
+
+let syncing = false;
+let syncAgain = false;
+let syncRefused: string[] = [];
+let syncNote = '';
+
+function changeChoice(change: Partial<GameSetChoice>): void {
+  if (!state) return;
+  lib.setChoice(state.code, { ...lib.choice(state.code), ...change });
+  syncGame();
+}
+
+/**
+ * Makes the game's questions match the ticked sets: the right questionSet, and
+ * the teacher questions on the server equal to the ticked sets' questions.
+ * Questions already there in the same order are kept; the rest is replaced.
+ */
+function syncGame(): void {
+  if (!state) return;
+  if (syncing) return void (syncAgain = true);
+  const c = lib.choice(state.code);
+  const { questions } = lib.questionsFor(c);
+  const questionSet: QuestionSet = c.fun ? (questions.length ? 'both' : 'bank') : 'custom';
+  const cur = state.questions.custom;
+  let keep = 0;
+  while (keep < cur.length && keep < questions.length && cur[keep].prompt === questions[keep].prompt) keep++;
+  const msgs: TeacherMsg[] = [
+    { t: 'teach_settings', questionSet },
+    ...cur.slice(keep).map((x): TeacherMsg => ({ t: 'teach_del_q', id: x.id })),
+    ...questions.slice(keep).map((q): TeacherMsg => ({ t: 'teach_add_q', q })),
+  ];
+  syncing = true;
+  syncRefused = [];
+  syncNote = '';
+  render();
+  sendPaced(msgs, () =>
+    setTimeout(() => {
+      syncing = false;
+      if (syncRefused.length) syncNote = `The server refused ${syncRefused.length} question${syncRefused.length === 1 ? '' : 's'}: ${syncRefused[0]}`;
+      if (syncAgain) {
+        syncAgain = false;
+        syncGame();
+      } else render();
+    }, 500),
+  );
+}
+
+function openSetView(id: string): void {
+  viewing = id;
+  renderSetView();
+}
+
+function renderSetView(): void {
+  const set = viewing ? lib.get(viewing) : undefined;
+  $('set-view').classList.toggle('hidden', !set);
+  if (!set) return void (viewing = null);
+  const name = $<HTMLInputElement>('set-view-name');
+  if (document.activeElement !== name) name.value = set.name;
+  const html = set.questions
+    .map((q, i) => {
+      const answer = q.type === 'mcq' ? (q.choices?.[q.answerIndex ?? 0] ?? '') : (q.accepted ?? []).join(' / ');
+      return `<li><div><b>${esc(q.prompt)}</b><small class="muted">${esc(q.subject)} · ${DIFF[q.difficulty]} · answer: ${esc(answer)}</small></div>
+      <button type="button" class="kick" data-delq="${i}" title="Delete" aria-label="Delete question">&times;</button></li>`;
+    })
+    .join('') || '<li class="muted">No questions left in this set.</li>';
+  const list = $('set-view-list');
+  if (list.dataset.sig !== html) {
+    list.dataset.sig = html;
+    list.innerHTML = html;
+    list.querySelectorAll<HTMLButtonElement>('[data-delq]').forEach((b) => {
+      b.onclick = () => {
+        const fresh = lib.get(set.id);
+        if (!fresh) return;
+        lib.update(set.id, { questions: fresh.questions.filter((_, i) => i !== Number(b.dataset.delq)) });
+        afterSetEdit(set.id);
+      };
+    });
+  }
+}
+
+/** A set changed: update the game if it uses that set. */
+function afterSetEdit(id: string): void {
+  if (state && lib.choice(state.code).sets.includes(id)) syncGame();
+  else render();
+}
+
+$<HTMLInputElement>('set-view-name').onchange = (e) => {
+  if (!viewing) return;
+  const name = (e.target as HTMLInputElement).value.trim();
+  if (name) lib.update(viewing, { name: name.slice(0, 60) });
+  render();
+};
+$('set-view-close').onclick = () => {
+  viewing = null;
+  renderSetView();
+};
+
+function downloadSet(id: string): void {
+  const set = lib.get(id);
+  if (!set) return;
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([exportSet(set)], { type: 'application/json' }));
+  a.download = `${set.name.replace(/[^\w\- ]+/g, '').trim() || 'questions'}.json`;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+
+function deleteSet(id: string): void {
+  const set = lib.get(id);
+  if (!set || !confirm(`Delete the set "${set.name}" (${set.questions.length} questions) from this browser? Export it first to keep a copy.`)) return;
+  const used = state ? lib.choice(state.code).sets.includes(id) : false;
+  lib.remove(id);
+  if (viewing === id) viewing = null;
+  if (state && used) changeChoice({ sets: lib.choice(state.code).sets.filter((x) => x !== id) });
+  else render();
+}
+
+// ---- making a new set from pasted text or a file
+
+let parsed: ImportResult = { questions: [], problems: [] };
+
+function reparse(): void {
+  parsed = parseQuestions($<HTMLTextAreaElement>('imp-text').value, {
+    subject: $<HTMLInputElement>('imp-subject').value.trim() || 'My questions',
+    difficulty: Number($<HTMLSelectElement>('imp-diff').value) as Difficulty,
+  });
+  const n = parsed.questions.length;
+  const lines: string[] = [];
+  if (n) lines.push(`<div class="ok">Found ${n} question${n === 1 ? '' : 's'}</div>`);
+  if (parsed.problems.length) {
+    lines.push(
+      `<div class="bad">${parsed.problems.length} could not be used:</div><ul class="bad">${parsed.problems
+        .slice(0, 5)
+        .map((p) => `<li>${esc(p)}</li>`)
+        .join('')}${parsed.problems.length > 5 ? `<li>and ${parsed.problems.length - 5} more</li>` : ''}</ul>`,
+    );
+  }
+  if (!n && !parsed.problems.length && $<HTMLTextAreaElement>('imp-text').value.trim()) {
+    lines.push('<div class="bad">No questions found. Open "Format help" to see what works.</div>');
+  }
+  $('imp-preview').innerHTML = lines.join('');
+  const save = $<HTMLButtonElement>('imp-save');
+  save.classList.toggle('hidden', !n);
+  save.textContent = `Save set (${n} question${n === 1 ? '' : 's'})`;
+}
+
+let reparseTimer = 0;
+$('imp-text').oninput = () => {
+  clearTimeout(reparseTimer);
+  reparseTimer = window.setTimeout(reparse, 150);
+};
+$('imp-subject').oninput = reparse;
+$('imp-diff').onchange = reparse;
+
+async function loadFile(file: File): Promise<void> {
+  if (file.size > 500_000) return toast('That file is too big for a question list');
+  const text = await file.text();
+  $<HTMLTextAreaElement>('imp-text').value = text;
+  // Name the set after the exported set's name, or the file.
+  const nameBox = $<HTMLInputElement>('set-name');
+  if (!nameBox.value.trim()) {
+    let name = file.name.replace(/\.[^.]+$/, '');
+    try {
+      const v = JSON.parse(text);
+      if (v && typeof v.name === 'string') name = v.name;
+    } catch {}
+    nameBox.value = name.slice(0, 60);
+  }
+  reparse();
+}
+$<HTMLInputElement>('imp-file').onchange = (e) => {
+  const input = e.target as HTMLInputElement;
+  const file = input.files?.[0];
+  if (file) void loadFile(file);
+  input.value = '';
+};
+const impText = $('imp-text');
+impText.ondragover = (e) => {
+  e.preventDefault();
+  impText.classList.add('drag');
+};
+impText.ondragleave = () => impText.classList.remove('drag');
+impText.ondrop = (e) => {
+  e.preventDefault();
+  impText.classList.remove('drag');
+  const file = e.dataTransfer?.files?.[0];
+  if (file) void loadFile(file);
+};
+
+$('imp-help-btn').onclick = () => $('imp-help').classList.toggle('hidden');
+$('imp-prompt').onclick = async () => {
+  try {
+    await navigator.clipboard.writeText(AI_PROMPT);
+    toast('Copied. Paste it into ChatGPT, fill in the topic and age, then paste its answer here.', true);
+  } catch {
+    prompt('Copy this and paste it into ChatGPT:', AI_PROMPT);
+  }
+};
+
+$('imp-save').onclick = () => {
+  if (!state || !parsed.questions.length) return;
+  const set = lib.create($<HTMLInputElement>('set-name').value, parsed.questions);
+  $<HTMLTextAreaElement>('imp-text').value = '';
+  $<HTMLInputElement>('set-name').value = '';
+  reparse();
+  $<HTMLDetailsElement>('new-set').open = false;
+  // Use the new set in this game, instead of the Fun quiz (tick it again to mix them).
+  changeChoice({ fun: false, sets: [...lib.choice(state.code).sets, set.id] });
+  toast(`Saved "${set.name}" and switched this game to it. Tick the Fun quiz too to mix them.`, true);
 };
 
 // ---------------------------------------------------------------- arena screen

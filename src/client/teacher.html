@@ -106,30 +106,79 @@
         <section class="card t-questions">
           <h2>Questions <span id="q-count" class="muted"></span></h2>
           <div class="t-field">
-            <span>Subjects from the question bank</span>
+            <span>Question sets in this game</span>
+            <div id="sets" class="sets"></div>
+            <small id="sets-note" class="muted"></small>
+          </div>
+          <div id="bank-subjects" class="t-field">
+            <span>Fun quiz subjects</span>
             <div id="subjects" class="checks"></div>
             <small class="muted">None ticked = every subject.</small>
           </div>
-          <label class="check"><input id="custom-only" type="checkbox" /> Only use my own questions</label>
-
-          <h3>Add your own question</h3>
-          <form id="q-form" class="q-form">
-            <div class="seg" id="q-type">
-              <button type="button" data-type="mcq" class="on">Multiple choice</button>
-              <button type="button" data-type="short">Short answer</button>
-            </div>
-            <textarea id="q-prompt" maxlength="500" rows="2" placeholder="Question, e.g. What is 7 × 8?" required></textarea>
-            <div id="q-choices" class="q-choices"></div>
-            <input id="q-accepted" class="hidden" maxlength="400" placeholder="Accepted answers, separated by commas (e.g. 56, fifty-six)" />
+          <div id="set-view" class="set-view hidden">
             <div class="t-row">
-              <input id="q-subject" list="subject-list" maxlength="80" placeholder="Subject" required />
-              <datalist id="subject-list"></datalist>
-              <select id="q-diff"><option value="1">Easy</option><option value="2" selected>Medium</option><option value="3">Hard</option></select>
-              <button type="submit" class="primary">Add</button>
+              <input id="set-view-name" maxlength="60" aria-label="Set name" />
+              <button type="button" id="set-view-close">Done</button>
             </div>
-            <p id="q-error" class="error"></p>
-          </form>
-          <ul id="custom-list" class="custom-list"></ul>
+            <ul id="set-view-list" class="custom-list"></ul>
+          </div>
+
+          <details id="new-set" class="q-manual">
+            <summary>New question set</summary>
+            <div class="imp">
+              <p class="t-note muted">Paste a quiz from a document or ChatGPT, or open a .md, .txt or .json file (an exported set works too). Sets are saved in this browser for every game you run.</p>
+              <input id="set-name" maxlength="60" placeholder="Set name, e.g. Year 9 forces" />
+              <div class="t-row imp-tools">
+                <button type="button" id="imp-prompt" title="Copies instructions to paste into ChatGPT, so its quiz imports cleanly">Copy a ChatGPT prompt</button>
+                <label class="btn-file">Open a file<input id="imp-file" type="file" accept=".md,.markdown,.txt,.json,text/plain,application/json" hidden /></label>
+                <button type="button" id="imp-help-btn">Format help</button>
+              </div>
+              <div id="imp-help" class="imp-help hidden">
+                <p><b>Text or Markdown:</b> number each question, letter the choices, and give the answer.</p>
+                <pre>1. What is 7 × 8?
+A) 54
+B) 56
+C) 64
+Answer: B
+
+2. Capital of France?
+Answer: Paris</pre>
+                <p>A question with no choices is typed in; separate other accepted answers with <code>;</code>. You can mark the right choice with <code>✓</code>, <code>[x]</code> or bold instead of an Answer line. Optional lines: <code>Subject: Science</code>, <code>Difficulty: easy</code>. A heading such as <code># History</code> sets the subject of the questions under it.</p>
+                <p><b>JSON:</b> a list of <code>{"question", "options", "answer"}</code> (or <code>"choices"</code> and <code>"answerIndex"</code>, counting from 0).</p>
+              </div>
+              <textarea id="imp-text" class="imp-text" rows="7" spellcheck="false" placeholder="Paste questions here, or drop a file…"></textarea>
+              <div class="t-row">
+                <input id="imp-subject" maxlength="80" placeholder="Subject for questions without one" value="My questions" />
+                <select id="imp-diff" title="Difficulty for questions without one"><option value="1">Easy</option><option value="2" selected>Medium</option><option value="3">Hard</option></select>
+              </div>
+              <div id="imp-preview" class="imp-preview"></div>
+              <button type="button" id="imp-save" class="primary hidden">Save set</button>
+            </div>
+          </details>
+
+          <details class="q-manual">
+            <summary>Write one question by hand</summary>
+            <form id="q-form" class="q-form">
+              <div class="seg" id="q-type">
+                <button type="button" data-type="mcq" class="on">Multiple choice</button>
+                <button type="button" data-type="short">Short answer</button>
+              </div>
+              <textarea id="q-prompt" maxlength="500" rows="2" placeholder="Question, e.g. What is 7 × 8?" required></textarea>
+              <div id="q-choices" class="q-choices"></div>
+              <input id="q-accepted" class="hidden" maxlength="400" placeholder="Accepted answers, separated by commas (e.g. 56, fifty-six)" />
+              <div class="t-row">
+                <input id="q-subject" list="subject-list" maxlength="80" placeholder="Subject" required />
+                <datalist id="subject-list"></datalist>
+                <select id="q-diff"><option value="1">Easy</option><option value="2" selected>Medium</option><option value="3">Hard</option></select>
+              </div>
+              <div class="t-row">
+                <input id="q-set" list="set-list" maxlength="60" placeholder="Save to set" value="My questions" />
+                <datalist id="set-list"></datalist>
+                <button type="submit" class="primary">Add</button>
+              </div>
+              <p id="q-error" class="error"></p>
+            </form>
+          </details>
         </section>
       </div>
 

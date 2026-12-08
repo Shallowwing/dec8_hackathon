@@ -290,9 +290,11 @@ describe("the teacher's questions", () => {
     const other = reg.create()!;
     g.handleTeacher({ t: 'teach_add_q', q: mcq() });
     g.handleTeacher({ t: 'teach_add_q', q: { type: 'short', prompt: 'Capital of France?', accepted: ['Paris'], subject: 'Geography', difficulty: 1 } });
+    expect(g.questions.eligible()).toHaveLength(3); // a new game uses the bank (the Fun quiz) until the teacher picks otherwise
+    g.handleTeacher({ t: 'teach_settings', questionSet: 'both' });
     expect(g.questions.eligible()).toHaveLength(5);
     expect(other.questions.eligible()).toHaveLength(3);
-    g.handleTeacher({ t: 'teach_settings', customOnly: true });
+    g.handleTeacher({ t: 'teach_settings', questionSet: 'custom' });
     expect(g.questions.eligible().map((q) => q.prompt)).toEqual(['What is 7 x 8?', 'Capital of France?']);
     expect(g.state().questions.custom[0]).toMatchObject({ answer: '56', subject: 'Maths' });
   });
@@ -316,7 +318,7 @@ describe("the teacher's questions", () => {
   it("students get the teacher's questions in the round, without the answer", () => {
     const { g, tick, inbox } = game();
     g.handleTeacher({ t: 'teach_add_q', q: mcq() });
-    g.handleTeacher({ t: 'teach_settings', customOnly: true });
+    g.handleTeacher({ t: 'teach_settings', questionSet: 'custom' });
     g.room.addPlayer('s0', 'A');
     g.room.addPlayer('s1', 'B');
     g.handleTeacher({ t: 'teach_start' });
@@ -331,6 +333,25 @@ describe("the teacher's questions", () => {
     expect(parseClientMsg(JSON.stringify({ t: 'teach_settings', settings: { mode: 'chaos' } }))).toBeNull();
     expect(parseClientMsg(JSON.stringify({ t: 'teach_join', code: 'ABCDE', key: 'has spaces' }))).toBeNull();
     expect(parseClientMsg(JSON.stringify({ t: 'teach_add_q', q: mcq({ prompt: 'x'.repeat(501) }) }))).toBeNull();
+    expect(parseClientMsg(JSON.stringify({ t: 'teach_settings', questionSet: 'everything' }))).toBeNull();
+  });
+
+  it('the Fun quiz uses only the bank, even when the teacher has their own questions', () => {
+    const { g } = game();
+    g.handleTeacher({ t: 'teach_add_q', q: mcq() });
+    g.handleTeacher({ t: 'teach_settings', questionSet: 'both' });
+    g.handleTeacher({ t: 'teach_settings', questionSet: 'bank' });
+    expect(g.questions.eligible().map((q) => q.prompt)).not.toContain('What is 7 x 8?');
+    expect(g.state().questions).toMatchObject({ questionSet: 'bank', bankCount: 3, count: 3 });
+  });
+
+  it("a game set to the teacher's questions can't start without any", () => {
+    const { g, last } = game();
+    g.room.addPlayer('s0', 'A');
+    g.room.addPlayer('s1', 'B');
+    g.handleTeacher({ t: 'teach_settings', questionSet: 'custom' });
+    g.handleTeacher({ t: 'teach_start' });
+    expect(last('t1', 'denied')!.reason).toBe('no_questions');
   });
 });
 

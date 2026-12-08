@@ -146,9 +146,9 @@ export function parseClientMsg(raw: string): ClientMsg | null {
           out.subjects = subs;
         }
       }
-      if (m.customOnly !== undefined) {
-        if (typeof m.customOnly !== 'boolean') return null;
-        out.customOnly = m.customOnly;
+      if (m.questionSet !== undefined) {
+        if (m.questionSet !== 'bank' && m.questionSet !== 'custom' && m.questionSet !== 'both') return null;
+        out.questionSet = m.questionSet;
       }
       return out;
     }

@@ -74,7 +74,7 @@ export class Game {
       case 'teach_settings':
         if (msg.settings) refused = r.configure(msg.settings);
         if (!refused && msg.subjects !== undefined) this.questions.setSubjects(msg.subjects);
-        if (!refused && msg.customOnly !== undefined) this.questions.customOnly = msg.customOnly;
+        if (!refused && msg.questionSet !== undefined) this.questions.questionSet = msg.questionSet;
         if (!refused) r.broadcastLobby(); // the question count in the lobby changes
         break;
       case 'teach_add_q': {
@@ -150,7 +150,8 @@ export class Game {
       questions: {
         available: this.questions.available(),
         subjects: this.questions.subjects,
-        customOnly: this.questions.customOnly,
+        questionSet: this.questions.questionSet,
+        bankCount: this.questions.bankCount(),
         custom: this.questions.customViews(),
         count: this.questions.eligible().length,
       },

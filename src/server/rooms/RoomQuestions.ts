@@ -1,8 +1,8 @@
 // The questions one game draws from: the server's bank (after the admin's
-// filter), narrowed to the subjects the teacher picked, plus questions the
-// teacher wrote for this game. Teacher questions live only as long as the game,
+// filter, shown to teachers as the "Fun quiz"), narrowed to the subjects the
+// teacher picked, and/or questions the teacher wrote or imported for this game. Teacher questions live only as long as the game,
 // and go through the same verifyQuestion() as every other question.
-import type { BankInfo, CustomQuestionInput, CustomQuestionView } from '../../shared/protocol';
+import type { BankInfo, CustomQuestionInput, CustomQuestionView, QuestionSet } from '../../shared/protocol';
 import { correctAnswerText, verifyQuestion } from '../questions/verify';
 import type { Question } from '../questions/types';
 
@@ -18,8 +18,8 @@ export interface BankAccess {
 export class RoomQuestions {
   /** null = every subject. */
   subjects: string[] | null = null;
-  /** Only the teacher's own questions. */
-  customOnly = false;
+  /** The bank, the teacher's own questions, or both. */
+  questionSet: QuestionSet = 'bank';
   readonly custom: Question[] = [];
   private nextId = 1;
   private cache: Question[] = [];
@@ -30,14 +30,18 @@ export class RoomQuestions {
   /** What rounds in this game draw from. */
   eligible(): readonly Question[] {
     const base = this.bank.eligible();
-    const key = [base, this.subjects, this.customOnly, this.custom.length, this.nextId];
+    const key = [base, this.subjects, this.questionSet, this.custom.length, this.nextId];
     if (key.some((k, i) => k !== this.cacheKey[i])) {
       const subs = this.subjects ? new Set(this.subjects.map((s) => s.toLowerCase())) : null;
-      const fromBank = this.customOnly ? [] : base.filter((q) => !subs || subs.has(q.subject.toLowerCase()));
-      this.cache = [...fromBank, ...this.custom];
+      const fromBank = this.questionSet === 'custom' ? [] : base.filter((q) => !subs || subs.has(q.subject.toLowerCase()));
+      this.cache = [...fromBank, ...(this.questionSet === 'bank' ? [] : this.custom)];
       this.cacheKey = key;
     }
     return this.cache;
+  }
+
+  bankCount(): number {
+    return this.bank.eligible().length;
   }
 
   /** Subjects the bank offers, for the teacher to pick from. */

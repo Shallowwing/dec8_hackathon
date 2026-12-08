@@ -9,6 +9,8 @@ export type Stage = 'quiz' | 'plan' | 'exec';
 export type Difficulty = 1 | 2 | 3;
 /** teams: 2-4 teams. solo: free-for-all, every student on their own. */
 export type GameMode = 'teams' | 'solo';
+/** Which questions a game uses: the server's bank (the "Fun quiz"), the teacher's own, or both. */
+export type QuestionSet = 'bank' | 'custom' | 'both';
 
 export interface GameSettings {
   mode: GameMode;
@@ -58,7 +60,7 @@ export type StudentMsg =
 export type TeacherMsg =
   | { t: 'teach_create'; password?: string }
   | { t: 'teach_join'; code: string; key: string }
-  | { t: 'teach_settings'; settings?: Partial<GameSettings>; subjects?: string[] | null; customOnly?: boolean }
+  | { t: 'teach_settings'; settings?: Partial<GameSettings>; subjects?: string[] | null; questionSet?: QuestionSet }
   | { t: 'teach_add_q'; q: CustomQuestionInput }
   | { t: 'teach_del_q'; id: string }
   | { t: 'teach_start' }
@@ -109,7 +111,9 @@ export interface TeacherStateMsg {
     available: string[];
     /** null = every subject. */
     subjects: string[] | null;
-    customOnly: boolean;
+    questionSet: QuestionSet;
+    /** Questions in the server's bank (after the admin's filter), before the teacher's subject choice. */
+    bankCount: number;
     custom: CustomQuestionView[];
     /** Questions this game will draw from with the current choices. */
     count: number;
