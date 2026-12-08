@@ -1,8 +1,9 @@
 // Importing teacher questions from pasted text or files (src/client/importQuestions.ts).
 import { describe, expect, it } from 'vitest';
-import { AI_PROMPT, parseQuestions } from '../src/client/importQuestions';
+import { AI_PROMPT, checkQuestion, parseQuestions } from '../src/client/importQuestions';
+import { richText } from '../src/client/richText';
 import { MAX_GAME_QUESTIONS, SetLibrary, exportSet } from '../src/client/questionSets';
-import { parseClientMsg } from '../src/server/net/validate';
+import { cleanMultiline, parseClientMsg } from '../src/server/net/validate';
 
 const D = { subject: 'My questions', difficulty: 2 as const };
 
@@ -235,5 +236,70 @@ describe('question sets kept in the browser', () => {
     const store = memory();
     store.setItem('batlhoot-question-sets', '{not json');
     expect(new SetLibrary(store).all()).toEqual([]);
+  });
+});
+
+describe('questions with code', () => {
+  it('keeps a ``` block inside a pasted question, indentation and all', () => {
+    const r = parseQuestions(
+      [
+        '1. What does this print?',
+        '```python',
+        'for i in range(3):',
+        '    print(i)',
+        '```',
+        'A) 0 1 2',
+        'B) 1 2 3',
+        'Answer: A',
+        '',
+        '2. What is `len("abc")`?',
+        'Answer: 3',
+      ].join('\n'),
+      D,
+    );
+    expect(r.problems).toEqual([]);
+    expect(r.questions[0].prompt).toBe('What does this print?\n```python\nfor i in range(3):\n    print(i)\n```');
+    expect(r.questions[0].answerIndex).toBe(0);
+    expect(r.questions[1]).toMatchObject({ prompt: 'What is `len("abc")`?', accepted: ['3'] });
+  });
+
+  it('does not mistake a code block for a wrapper around the quiz', () => {
+    const r = parseQuestions('```\nx = 1\n```\nWhat is x now?\nA) 1\nB) 2\nAnswer: A', D);
+    expect(r.questions[0].prompt).toContain('x = 1');
+  });
+
+  it('still unwraps a whole quiz a chat put in a ```markdown block', () => {
+    const r = parseQuestions('Here you go:\n```markdown\n1. Two plus two?\nA) 3\nB) 4\nAnswer: B\n```\nEnjoy!', D);
+    expect(r.questions).toHaveLength(1);
+  });
+
+  it('keeps line breaks in JSON prompts', () => {
+    const r = parseQuestions(JSON.stringify([{ question: 'Output?\n```js\nconsole.log(1 + 1)\n```', options: ['2', '11'], answer: '2' }]), D);
+    expect(r.questions[0].prompt).toBe('Output?\n```js\nconsole.log(1 + 1)\n```');
+  });
+
+  it('refuses two identical choices, like the server does', () => {
+    expect(checkQuestion({ type: 'mcq', prompt: 'Pick one', choices: ['a', 'A'], answerIndex: 0, subject: 'S', difficulty: 1 })).toBe('Two choices are the same');
+  });
+
+  it('shows code as code and never lets a question inject HTML', () => {
+    const html = richText('Run:\n```js\nif (a < b) alert("<b>")\n```\nThen `x<y`?');
+    expect(html).toBe('<span>Run:</span><pre class="code"><code>if (a &#60; b) alert(&#34;&#60;b&#62;&#34;)</code></pre><span>Then <code>x&#60;y</code>?</span>');
+    expect(richText('<img src=x onerror=alert(1)>')).not.toContain('<img');
+    expect(richText('a ``` b')).toBe('<span>a ``` b</span>'); // an unclosed fence is text
+  });
+
+  it('the server keeps line breaks and indentation in a teacher question', () => {
+    const q = { type: 'mcq', prompt: 'What prints?\r\n```\r\nif x:\r\n\tprint(1)\r\n```', choices: ['1', '2'], answerIndex: 0, subject: 'CS', difficulty: 2 };
+    const msg = parseClientMsg(JSON.stringify({ t: 'teach_add_q', q }));
+    expect(msg && msg.t === 'teach_add_q' && msg.q.prompt).toBe('What prints?\n```\nif x:\n    print(1)\n```');
+    expect(cleanMultiline('a\u0007b\n\n\n\nc', 100)).toBe('a b\n\nc');
+  });
+});
+
+describe('Markdown bold and operators', () => {
+  it('removes bold in pairs but keeps a lone ** (Python power)', () => {
+    const r = parseQuestions('1. What is 2 ** 3 in **Python**?\nA) 6\nB) 8\nAnswer: B', D);
+    expect(r.questions[0].prompt).toBe('What is 2 ** 3 in Python?');
   });
 });

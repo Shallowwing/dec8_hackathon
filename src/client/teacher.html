@@ -115,76 +115,89 @@
             <div id="subjects" class="checks"></div>
             <small class="muted">None ticked = every subject.</small>
           </div>
-          <div id="set-view" class="set-view hidden">
-            <div class="t-row">
-              <input id="set-view-name" maxlength="60" aria-label="Set name" />
-              <button type="button" id="set-view-close">Done</button>
-            </div>
-            <ul id="set-view-list" class="custom-list"></ul>
+          <div class="t-row set-actions">
+            <button type="button" id="set-new" class="primary">+ New question set</button>
+            <label class="btn-file" title="A quiz as .md, .txt or .json, or a set someone exported">Import a file<input id="set-file" type="file" accept=".md,.markdown,.txt,.json,text/plain,application/json" hidden /></label>
           </div>
-
-          <details id="new-set" class="q-manual">
-            <summary>New question set</summary>
-            <div class="imp">
-              <p class="t-note muted">Paste a quiz from a document or ChatGPT, or open a .md, .txt or .json file (an exported set works too). Sets are saved in this browser for every game you run.</p>
-              <input id="set-name" maxlength="60" placeholder="Set name, e.g. Year 9 forces" />
-              <div class="t-row imp-tools">
-                <button type="button" id="imp-prompt" title="Copies instructions to paste into ChatGPT, so its quiz imports cleanly">Copy a ChatGPT prompt</button>
-                <label class="btn-file">Open a file<input id="imp-file" type="file" accept=".md,.markdown,.txt,.json,text/plain,application/json" hidden /></label>
-                <button type="button" id="imp-help-btn">Format help</button>
-              </div>
-              <div id="imp-help" class="imp-help hidden">
-                <p><b>Text or Markdown:</b> number each question, letter the choices, and give the answer.</p>
-                <pre>1. What is 7 × 8?
-A) 54
-B) 56
-C) 64
-Answer: B
-
-2. Capital of France?
-Answer: Paris</pre>
-                <p>A question with no choices is typed in; separate other accepted answers with <code>;</code>. You can mark the right choice with <code>✓</code>, <code>[x]</code> or bold instead of an Answer line. Optional lines: <code>Subject: Science</code>, <code>Difficulty: easy</code>. A heading such as <code># History</code> sets the subject of the questions under it.</p>
-                <p><b>JSON:</b> a list of <code>{"question", "options", "answer"}</code> (or <code>"choices"</code> and <code>"answerIndex"</code>, counting from 0).</p>
-              </div>
-              <textarea id="imp-text" class="imp-text" rows="7" spellcheck="false" placeholder="Paste questions here, or drop a file…"></textarea>
-              <div class="t-row">
-                <input id="imp-subject" maxlength="80" placeholder="Subject for questions without one" value="My questions" />
-                <select id="imp-diff" title="Difficulty for questions without one"><option value="1">Easy</option><option value="2" selected>Medium</option><option value="3">Hard</option></select>
-              </div>
-              <div id="imp-preview" class="imp-preview"></div>
-              <button type="button" id="imp-save" class="primary hidden">Save set</button>
-            </div>
-          </details>
-
-          <details class="q-manual">
-            <summary>Write one question by hand</summary>
-            <form id="q-form" class="q-form">
-              <div class="seg" id="q-type">
-                <button type="button" data-type="mcq" class="on">Multiple choice</button>
-                <button type="button" data-type="short">Short answer</button>
-              </div>
-              <textarea id="q-prompt" maxlength="500" rows="2" placeholder="Question, e.g. What is 7 × 8?" required></textarea>
-              <div id="q-choices" class="q-choices"></div>
-              <input id="q-accepted" class="hidden" maxlength="400" placeholder="Accepted answers, separated by commas (e.g. 56, fifty-six)" />
-              <div class="t-row">
-                <input id="q-subject" list="subject-list" maxlength="80" placeholder="Subject" required />
-                <datalist id="subject-list"></datalist>
-                <select id="q-diff"><option value="1">Easy</option><option value="2" selected>Medium</option><option value="3">Hard</option></select>
-              </div>
-              <div class="t-row">
-                <input id="q-set" list="set-list" maxlength="60" placeholder="Save to set" value="My questions" />
-                <datalist id="set-list"></datalist>
-                <button type="submit" class="primary">Add</button>
-              </div>
-              <p id="q-error" class="error"></p>
-            </form>
-          </details>
+          <p class="t-note muted">Your sets are saved in this browser and can be used in every game. Use Export to share one or move it to another computer.</p>
         </section>
       </div>
 
       <!-- Last result -->
       <section id="result" class="card hidden"></section>
     </main>
+
+    <!-- Question set editor (setEditor.ts) -->
+    <dialog id="set-editor" class="set-editor" aria-labelledby="ed-heading">
+      <header class="ed-head">
+        <div class="ed-title">
+          <h2 id="ed-heading">Question set</h2>
+          <input id="ed-name" maxlength="60" placeholder="Set name, e.g. Year 9 forces" aria-label="Set name" />
+          <span id="ed-count" class="muted"></span>
+        </div>
+        <button type="button" id="ed-close" class="qc-icon" title="Close" aria-label="Close">&times;</button>
+      </header>
+      <div class="seg ed-tabs" id="ed-tabs">
+        <button type="button" data-tab="cards" class="on">Questions</button>
+        <button type="button" data-tab="paste">Paste text</button>
+        <button type="button" data-tab="json">JSON</button>
+      </div>
+      <div class="ed-body">
+        <div id="ed-pane-cards">
+          <div id="ed-cards" class="ed-cards"></div>
+          <datalist id="ed-subjects"></datalist>
+        </div>
+        <div id="ed-pane-paste" class="ed-pane" hidden>
+          <p class="t-note">Paste a quiz from a document or ChatGPT, or open a file. You can check and change every question after adding them.</p>
+          <div class="t-row imp-tools">
+            <button type="button" id="ed-prompt" title="Copies instructions to paste into ChatGPT, so its quiz comes back in a format that reads cleanly">Copy a ChatGPT prompt</button>
+            <label class="btn-file">Open a file<input id="ed-file" type="file" accept=".md,.markdown,.txt,.json,text/plain,application/json" hidden /></label>
+            <button type="button" id="ed-help-btn">Format help</button>
+          </div>
+          <div id="ed-help" class="imp-help" hidden>
+            <p><b>Number each question, letter the choices, and give the answer:</b></p>
+            <pre>1. What does this print?
+```python
+print(2 ** 3)
+```
+A) 6
+B) 8
+Answer: B
+
+2. Capital of France?
+Answer: Paris; paris</pre>
+            <p>Code goes between two lines of three backticks under the question; its spacing is kept. A question with no choices is typed in; separate other accepted answers with <code>;</code>. You can mark the right choice with <code>✓</code>, <code>[x]</code> or bold instead of an Answer line. Optional lines: <code>Subject: Science</code>, <code>Difficulty: easy</code>. A heading such as <code># History</code> sets the subject of the questions under it. JSON works here too.</p>
+          </div>
+          <textarea id="ed-paste" class="imp-text" rows="12" spellcheck="false" placeholder="Paste questions here…"></textarea>
+          <div class="t-row">
+            <input id="ed-paste-subject" maxlength="80" placeholder="Subject for questions without one" value="My questions" aria-label="Subject for questions without one" />
+            <select id="ed-paste-diff" aria-label="Difficulty for questions without one"><option value="1">Easy</option><option value="2" selected>Medium</option><option value="3">Hard</option></select>
+          </div>
+          <div id="ed-paste-preview" class="imp-preview"></div>
+          <button type="button" id="ed-paste-add" class="primary" hidden>Add questions</button>
+        </div>
+        <div id="ed-pane-json" class="ed-pane" hidden>
+          <p class="t-note">The whole set as JSON. Edit it here and press Apply, or paste JSON from elsewhere. <code>answerIndex</code> counts from 0. Use <code>\n</code> for a new line inside a question.</p>
+          <textarea id="ed-json" class="imp-text ed-json" rows="18" spellcheck="false"></textarea>
+          <div class="t-row">
+            <span id="ed-json-msg" class="t-note"></span>
+            <span>
+              <button type="button" id="ed-json-copy">Copy</button>
+              <button type="button" id="ed-json-apply" class="primary">Apply JSON</button>
+            </span>
+          </div>
+        </div>
+      </div>
+      <footer class="ed-foot">
+        <div id="ed-add" class="ed-add">
+          <button type="button" id="ed-add-mcq">+ Multiple choice</button>
+          <button type="button" id="ed-add-short">+ Typed answer</button>
+        </div>
+        <span class="qc-grow"></span>
+        <button type="button" id="ed-cancel">Cancel</button>
+        <button type="button" id="ed-save" class="primary">Save set</button>
+      </footer>
+    </dialog>
 
     <div id="toast" class="toast"></div>
     <script type="module" src="./teacher.ts"></script>

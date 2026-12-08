@@ -52,7 +52,8 @@ src/server/
   match/          team assignment
   round/          RoundManager (phases, turns, stage clock), decideOutcome, scoring (200/kill, 10/answer)
 src/client/       main.ts (student: join by code, stages, HUD, leaderboard), teacher.ts (teacher page), planner.ts (plan editing), world.ts (interpolation),
-                  importQuestions.ts (pasted/file quizzes → questions), questionSets.ts (the teacher's saved sets, in localStorage),
+                  importQuestions.ts (pasted/file quizzes → questions, checkQuestion), questionSets.ts (the teacher's saved sets, in localStorage),
+                  setEditor.ts (the set editor panel), richText.ts (question text with code → safe HTML),
                   render.ts (arena, plans, shots), quiz.ts, admin.ts,
                   celebrate.ts (reward animations), sound.ts (Web Audio effects + mute)
 questions/        verified question banks (JSON, committed)

@@ -2,6 +2,7 @@
 // inside the support panel while eliminated.
 import { fmtAp } from '../shared/constants';
 import type { IssuedQuestionView, ServerMsg } from '../shared/protocol';
+import { richLine, richText } from './richText';
 
 type Result = Extract<ServerMsg, { t: 'q_result' }>;
 
@@ -91,11 +92,11 @@ export class Quiz {
     const q = this.q;
     if (q) {
       const head = `<div class="meta"><span>${esc(q.subject)} · ${esc(q.topic)} · ${DIFF[q.difficulty]}</span><span>+${fmtAp(q.reward)} AP</span></div>
-        <div class="prompt">${esc(q.prompt)}</div>`;
+        <div class="prompt${q.prompt.includes('```') ? ' has-code' : ''}">${richText(q.prompt)}</div>`;
       const body =
         q.type === 'mcq'
           ? `<div class="choices">${q.choices!
-              .map((c, i) => `<button class="choice" data-i="${i}" ${this.picked !== null ? 'disabled' : ''}><kbd>${i + 1}</kbd>${esc(c)}</button>`)
+              .map((c, i) => `<button class="choice" data-i="${i}" ${this.picked !== null ? 'disabled' : ''}><kbd>${i + 1}</kbd><span>${richLine(c)}</span></button>`)
               .join('')}</div>`
           : `<form><input maxlength="100" placeholder="Type your answer, Enter to submit" autocomplete="off" /><button class="primary">Answer</button></form>`;
       this.el.innerHTML = `${head}${body}<div class="timebar"><i></i></div><div class="src">Source: ${esc(q.source)}</div>`;
@@ -121,6 +122,6 @@ export class Quiz {
       ? `Correct  +${fmtAp(r.reward)} AP${r.toPool ? ' to the team pool' : ''}${r.reward === 0 ? ' (full)' : ''}`
       : `${r.expired ? 'Out of time' : 'Wrong'}  −${Math.round(r.lockoutMs / 1000)} s`;
     this.el.innerHTML = `<div class="result ${r.correct ? 'ok' : 'bad'}">${msg}</div>
-      ${r.correct ? '' : `<div class="explain">Answer: <b>${esc(r.correctText)}</b>${r.explanation ? ` · ${esc(r.explanation)}` : ''}</div>`}`;
+      ${r.correct ? '' : `<div class="explain">Answer: <b>${richLine(r.correctText)}</b>${r.explanation ? ` · ${esc(r.explanation)}` : ''}</div>`}`;
   }
 }

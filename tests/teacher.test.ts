@@ -332,7 +332,7 @@ describe("the teacher's questions", () => {
     expect(parseClientMsg(JSON.stringify({ t: 'teach_add_q', q: mcq({ choices: 'nope' as unknown as string[] }) }))).toBeNull();
     expect(parseClientMsg(JSON.stringify({ t: 'teach_settings', settings: { mode: 'chaos' } }))).toBeNull();
     expect(parseClientMsg(JSON.stringify({ t: 'teach_join', code: 'ABCDE', key: 'has spaces' }))).toBeNull();
-    expect(parseClientMsg(JSON.stringify({ t: 'teach_add_q', q: mcq({ prompt: 'x'.repeat(501) }) }))).toBeNull();
+    expect(parseClientMsg(JSON.stringify({ t: 'teach_add_q', q: mcq({ prompt: 'x'.repeat(1001) }) }))).toBeNull();
     expect(parseClientMsg(JSON.stringify({ t: 'teach_settings', questionSet: 'everything' }))).toBeNull();
   });
 

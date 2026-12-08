@@ -20,6 +20,12 @@ export interface GameSettings {
   maxTurns: number;
 }
 
+/**
+ * Size limits for questions, the same on the page and the server. A prompt may
+ * run over several lines and hold code: wrap code in ``` lines, or `inline`.
+ */
+export const QUESTION_LIMITS = { prompt: 1000, choice: 200, subject: 80, choices: 6, accepted: 10, minPrompt: 5 } as const;
+
 /** A question a teacher writes for their own game. The server checks it like any other. */
 export interface CustomQuestionInput {
   type: 'mcq' | 'short';

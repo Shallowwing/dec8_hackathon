@@ -4,10 +4,10 @@
 import { ABILITY_IDS, SHOP_IDS, type AbilityId, type ShopItemId } from '../../shared/catalog';
 import { TURN } from '../../shared/constants';
 import { clampPoint, type Beat, type Plan, type Point } from '../../shared/plan';
-import type { ClientMsg, CustomQuestionInput, Difficulty, GameSettings } from '../../shared/protocol';
+import { QUESTION_LIMITS, type ClientMsg, type CustomQuestionInput, type Difficulty, type GameSettings } from '../../shared/protocol';
 
-/** Largest message we accept, in bytes. A full plan is ~400 bytes; a teacher's question up to ~2.5 KB. */
-export const MAX_MESSAGE_BYTES = 4096;
+/** Largest message we accept, in bytes. A full plan is ~400 bytes; a teacher's question with code up to ~5 KB. */
+export const MAX_MESSAGE_BYTES = 8192;
 
 /** Game codes: 5 characters, no 0/O/1/I/L so they're easy to read off a board. */
 export const CODE_ALPHABET = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
@@ -48,22 +48,41 @@ function cleanText(v: unknown, max: number): string | null {
   return s.length && s.length <= max ? s : null;
 }
 
+/**
+ * A teacher's question text, which may run over several lines and hold code:
+ * line breaks and indentation are kept (tabs become 4 spaces), every other
+ * control character goes, and runs of blank lines are squeezed.
+ */
+export function cleanMultiline(v: unknown, max: number): string | null {
+  if (typeof v !== 'string') return null;
+  const s = v
+    .normalize('NFKC')
+    .replace(/\r\n?/g, '\n')
+    .replace(/\t/g, '    ')
+    .split('\n')
+    .map((line) => line.replace(CONTROL_CHARS, ' ').replace(/\s+$/, ''))
+    .join('\n')
+    .replace(/\n{3,}/g, '\n\n')
+    .replace(/^\n+|\n+$/g, '');
+  return s.trim().length && s.length <= max ? s : null;
+}
+
 function parseCustomQuestion(v: unknown): CustomQuestionInput | null {
   if (!isObj(v) || (v.type !== 'mcq' && v.type !== 'short') || !isDiff(v.difficulty)) return null;
-  const prompt = cleanText(v.prompt, 500);
-  const subject = cleanText(v.subject, 80);
+  const prompt = cleanMultiline(v.prompt, QUESTION_LIMITS.prompt);
+  const subject = cleanText(v.subject, QUESTION_LIMITS.subject);
   if (!prompt || !subject) return null;
   const list = (x: unknown, max: number): string[] | null => {
     if (!Array.isArray(x) || x.length > max) return null;
-    const out = x.map((s) => cleanText(s, 200));
+    const out = x.map((s) => cleanText(s, QUESTION_LIMITS.choice));
     return out.every((s): s is string => s !== null) ? out : null;
   };
   if (v.type === 'mcq') {
-    const choices = list(v.choices, 6);
+    const choices = list(v.choices, QUESTION_LIMITS.choices);
     if (!choices || !Number.isInteger(v.answerIndex)) return null;
     return { type: 'mcq', prompt, subject, difficulty: v.difficulty, choices, answerIndex: v.answerIndex as number };
   }
-  const accepted = list(v.accepted, 10);
+  const accepted = list(v.accepted, QUESTION_LIMITS.accepted);
   return accepted ? { type: 'short', prompt, subject, difficulty: v.difficulty, accepted } : null;
 }
 

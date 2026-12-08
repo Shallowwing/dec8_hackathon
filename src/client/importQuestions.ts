@@ -1,7 +1,7 @@
 // Turns questions a teacher pastes or opens (JSON, Markdown or plain text, for
 // example a quiz written by ChatGPT) into CustomQuestionInput. Pure: no DOM, so
 // it is tested directly. The server still checks every question it is sent.
-import type { CustomQuestionInput, Difficulty } from '../shared/protocol';
+import { QUESTION_LIMITS, type CustomQuestionInput, type Difficulty } from '../shared/protocol';
 
 export interface ImportDefaults {
   subject: string;
@@ -14,8 +14,35 @@ export interface ImportResult {
   problems: string[];
 }
 
-/** The same limits the server applies (net/validate.ts). */
-const LIMITS = { prompt: 500, choice: 200, subject: 80, choices: 6, accepted: 10 };
+/** The same limits the server applies (net/validate.ts, questions/verify.ts). */
+const LIMITS = QUESTION_LIMITS;
+
+/**
+ * Why the server would refuse this question, in words a teacher understands,
+ * or null when it is fine. Used by the importer and the set editor alike.
+ */
+export function checkQuestion(q: CustomQuestionInput): string | null {
+  const prompt = q.prompt.trim();
+  if (!prompt) return 'Write the question';
+  if (prompt.length < LIMITS.minPrompt) return `The question needs at least ${LIMITS.minPrompt} characters`;
+  if (prompt.length > LIMITS.prompt) return `The question is longer than ${LIMITS.prompt} characters`;
+  if (!q.subject.trim()) return 'Give it a subject';
+  if (q.type === 'mcq') {
+    const c = (q.choices ?? []).map((x) => x.trim());
+    if (c.length < 2) return 'Needs at least two choices';
+    if (c.length > LIMITS.choices) return `At most ${LIMITS.choices} choices`;
+    if (c.some((x) => !x)) return 'A choice is empty';
+    if (c.some((x) => x.length > LIMITS.choice)) return `A choice is longer than ${LIMITS.choice} characters`;
+    if (new Set(c.map((x) => x.toLowerCase())).size !== c.length) return 'Two choices are the same';
+    if (q.answerIndex === undefined || q.answerIndex < 0 || q.answerIndex >= c.length) return 'Mark the right answer';
+    return null;
+  }
+  const a = (q.accepted ?? []).map((x) => x.trim()).filter(Boolean);
+  if (!a.length) return 'Write the answer';
+  if (a.length > LIMITS.accepted) return `At most ${LIMITS.accepted} accepted answers`;
+  if (a.some((x) => x.length > LIMITS.choice)) return `An answer is longer than ${LIMITS.choice} characters`;
+  return null;
+}
 
 /** A prompt to paste into ChatGPT (or similar) so its answer imports cleanly. */
 export const AI_PROMPT = `Write 15 quiz questions about [TOPIC] for students aged [AGE].
@@ -33,6 +60,7 @@ For a question students type the answer to, leave out the choices and list accep
 2. Question text?
 Answer: answer; another accepted spelling
 
+For code, put it on its own lines between two lines of three backticks, under the question text.
 You may add "Subject: ..." and "Difficulty: easy, medium or hard" lines under any question.`;
 
 export function parseQuestions(text: string, defaults: ImportDefaults): ImportResult {
@@ -54,13 +82,34 @@ export function parseQuestions(text: string, defaults: ImportDefaults): ImportRe
 
 /** Chat answers often wrap the quiz in a ``` code block. */
 function stripFences(s: string): string {
-  const m = s.match(/```[a-z]*\s*\n([\s\S]*?)```/i);
-  return m ? m[1] : s;
+  // Only a fence around the whole quiz is a wrapper. Code inside a question has
+  // its own fences, which must stay, so only quiz-like languages are unwrapped.
+  const m = s.match(/^[^`]*?```(json|markdown|md|text|txt|plaintext)?[ \t]*\n([\s\S]*)\n```[^`]*$/i);
+  if (!m) return s;
+  const inner = m[2];
+  if (m[1] || /^\s*[[{]/.test(inner)) return inner;
+  // An untagged fence: unwrap it only when it holds a quiz (numbered questions, and answers or lettered choices).
+  const numbered = /^\s*(?:#{1,6}\s*)?(?:\*\*)?(?:q(?:uestion)?\s*)?\d{1,3}\s*[.):]/im.test(inner);
+  const answers = /^\s*(?:\*\*)?(?:correct\s+)?answer|^\s*(?:[-*+]\s+)?\(?[a-f][).]\s/im.test(inner);
+  return numbered && answers ? inner : s;
 }
 
 /** Removes Markdown emphasis and code marks, and squeezes spaces. */
 function plain(s: string): string {
-  return s.replace(/\*\*|__|`/g, '').replace(/^\*(.*)\*$/, '$1').replace(/\s+/g, ' ').trim();
+  // `inline code` keeps its backticks: the game shows it as code.
+  // Bold comes in pairs; a lone ** is an operator ("2 ** 3") and stays.
+  return s
+    .replace(/\*\*(\S(?:.*?\S)?)\*\*|__(\S(?:.*?\S)?)__/g, '$1$2')
+    .replace(/^\*\*\s*|\s*\*\*$/g, '') // half a pair left at an end ("**Q1. Text?**" after the number is cut)
+    .replace(/^\*(\S.*\S|\S)\*$/, '$1')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+/** A prompt that may run over lines (from JSON): line breaks kept, one-liners cleaned like plain(). */
+function promptText(s: string): string {
+  const t = s.replace(/\r\n?/g, '\n').replace(/[ \t]+$/gm, '').replace(/^\n+|\n+$/g, '');
+  return t.includes('\n') ? t : plain(t);
 }
 
 function difficultyOf(v: unknown, fallback: Difficulty): Difficulty {
@@ -102,21 +151,19 @@ function finish(
   n: number,
   raw: { prompt: string; choices: string[]; answer: number; accepted: string[]; subject: string; difficulty: Difficulty },
 ): CustomQuestionInput | string {
-  const label = `Question ${n}${raw.prompt ? ` ("${raw.prompt.slice(0, 40)}${raw.prompt.length > 40 ? '…' : ''}")` : ''}`;
-  if (!raw.prompt) return `${label}: no question text`;
-  if (raw.prompt.length > LIMITS.prompt) return `${label}: longer than ${LIMITS.prompt} characters`;
+  const first = raw.prompt.split('\n')[0];
+  const label = `Question ${n}${first ? ` ("${first.slice(0, 40)}${raw.prompt.length > 40 ? '…' : ''}")` : ''}`;
   const subject = raw.subject.slice(0, LIMITS.subject) || 'My questions';
+  let q: CustomQuestionInput;
   if (raw.choices.length) {
-    if (raw.choices.length < 2) return `${label}: needs at least two choices`;
-    if (raw.choices.length > LIMITS.choices) return `${label}: more than ${LIMITS.choices} choices`;
-    if (raw.choices.some((c) => !c)) return `${label}: has an empty choice`;
-    if (raw.choices.some((c) => c.length > LIMITS.choice)) return `${label}: a choice is longer than ${LIMITS.choice} characters`;
-    if (raw.answer < 0) return `${label}: no right answer marked (add a line like "Answer: B")`;
-    return { type: 'mcq', prompt: raw.prompt, choices: raw.choices, answerIndex: raw.answer, subject, difficulty: raw.difficulty };
+    if (raw.answer < 0 && raw.choices.length >= 2) return `${label}: no right answer marked (add a line like "Answer: B")`;
+    q = { type: 'mcq', prompt: raw.prompt, choices: raw.choices, answerIndex: raw.answer, subject, difficulty: raw.difficulty };
+  } else {
+    if (!raw.accepted.length) return `${label}: ${raw.prompt ? 'no choices and no answer' : 'no question text'}`;
+    q = { type: 'short', prompt: raw.prompt, accepted: raw.accepted, subject, difficulty: raw.difficulty };
   }
-  const accepted = raw.accepted.slice(0, LIMITS.accepted).map((a) => a.slice(0, LIMITS.choice));
-  if (!accepted.length) return `${label}: no choices and no answer`;
-  return { type: 'short', prompt: raw.prompt, accepted, subject, difficulty: raw.difficulty };
+  const problem = checkQuestion(q);
+  return problem ? `${label}: ${problem.charAt(0).toLowerCase()}${problem.slice(1)}` : q;
 }
 
 // ---------------------------------------------------------------- JSON
@@ -139,7 +186,7 @@ function fromJson(data: unknown, d: ImportDefaults): ImportResult {
   const topSubject = isObj(data) ? pick(data, ['subject', 'topic', 'title']) : undefined;
   list.forEach((item, i) => {
     if (!isObj(item)) return void out.problems.push(`Question ${i + 1}: not an object`);
-    const prompt = plain(String(pick(item, ['prompt', 'question', 'q', 'text', 'title']) ?? ''));
+    const prompt = promptText(String(pick(item, ['prompt', 'question', 'q', 'text', 'title']) ?? ''));
     let choices: string[] = [];
     let marked = -1;
     const rawChoices = pick(item, ['choices', 'options', 'answers', 'alternatives']);
@@ -223,7 +270,19 @@ function fromText(body: string, d: ImportDefaults): ImportResult {
     drafts.push(cur);
   };
 
+  let inCode = false;
   for (const rawLine of body.split(/\r?\n/)) {
+    // A ``` block is part of the question it sits in, kept line for line (indentation too).
+    const fence = /^\s*```/.test(rawLine);
+    if (inCode || fence) {
+      const open = cur as Draft | null;
+      if (!open || (fence && !inCode && (open.choices.length || open.answer !== null))) start('', false);
+      const q = cur as unknown as Draft;
+      const kept = rawLine.replace(/\s+$/, '');
+      q.prompt = q.prompt ? `${q.prompt}\n${kept}` : kept;
+      if (fence) inCode = !inCode;
+      continue;
+    }
     const line = rawLine.trim();
     if (!line || /^[-*_=]{3,}$/.test(line)) continue; // blank lines and --- rules
     const c = cur as Draft | null;
@@ -258,7 +317,7 @@ function fromText(body: string, d: ImportDefaults): ImportResult {
     if (heading && !/\?\s*$/.test(heading[1])) { section = plain(heading[1]).slice(0, LIMITS.subject); cur = null; continue; }
     const text = plain(heading ? heading[1] : line);
     if (!c || c.choices.length || c.answer !== null) start(text, false);
-    else c.prompt = `${c.prompt} ${text}`.trim(); // the question goes on over several lines
+    else c.prompt = `${c.prompt}${c.prompt.includes('```') ? '\n' : ' '}${text}`.trim(); // the question goes on over several lines
   }
 
   const out: ImportResult = { questions: [], problems: [] };

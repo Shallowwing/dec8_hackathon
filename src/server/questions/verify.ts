@@ -1,7 +1,7 @@
 // Question verification. Every question from every source passes through
 // verifyQuestion() before it can be served. Anything that fails is rejected
 // with reasons, never silently "fixed".
-import type { Difficulty } from '../../shared/protocol';
+import { QUESTION_LIMITS, type Difficulty } from '../../shared/protocol';
 import type { Question } from './types';
 
 export type VerifyResult = { ok: true; question: Question } | { ok: false; id?: string; errors: string[] };
@@ -16,7 +16,9 @@ export function verifyQuestion(raw: unknown): VerifyResult {
 
   if (!str(r.id, 64) || !/^[\w.-]+$/.test(r.id)) errors.push('id: 1-64 chars of letters, digits, _ . -');
   if (r.type !== 'mcq' && r.type !== 'short') errors.push('type: must be "mcq" or "short"');
-  if (!str(r.prompt, 500) || r.prompt.trim().length < 5) errors.push('prompt: 5-500 chars');
+  if (!str(r.prompt, QUESTION_LIMITS.prompt) || r.prompt.trim().length < QUESTION_LIMITS.minPrompt) {
+    errors.push(`prompt: ${QUESTION_LIMITS.minPrompt}-${QUESTION_LIMITS.prompt} chars`);
+  }
   for (const k of ['subject', 'topic', 'curriculum'] as const) {
     if (!str(r[k], 80)) errors.push(`${k}: required, max 80 chars`);
   }
