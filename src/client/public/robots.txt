@@ -1,4 +1,4 @@
-# Academic Arena: a classroom quiz-and-arena game.
+# BatlHoot: a classroom quiz-and-arena game.
 # Search engines and AI search/assistant crawlers are welcome on the public pages.
 # The admin page, its API and per-game join links (?code=...) are kept out of the index.
 

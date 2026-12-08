@@ -1,4 +1,4 @@
-# Academic Arena: design
+# BatlHoot: design
 
 > Knowledge earns power. Survival determines how you use it. Elimination does not mean irrelevance.
 

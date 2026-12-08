@@ -1,4 +1,4 @@
-# Academic Arena
+# BatlHoot
 
 > A free, browser-based classroom game that mixes curriculum quiz questions with a turn-based, top-down team arena. Students earn power by answering questions correctly, then plan moves and shots that all play out at once. Built for the dec8 hackathon.
 

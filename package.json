@@ -1,5 +1,5 @@
 {
-  "name": "academic-arena",
+  "name": "batlhoot",
   "version": "1.0.0",
   "scripts": {
     "dev": "concurrently -k -n server,client -c cyan,yellow \"npm:dev:server\" \"npm:dev:client\"",

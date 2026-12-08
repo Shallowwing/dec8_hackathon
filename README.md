@@ -1,4 +1,4 @@
-# Academic Arena
+# BatlHoot
 
 Hackathon project (dec8_hackathon) by will, js and zz.
 

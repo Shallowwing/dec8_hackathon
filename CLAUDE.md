@@ -4,7 +4,7 @@ Guidance for Claude Code (and humans) working in this repo. Several people work 
 
 ## What this is
 
-Academic Arena: a multiplayer, turn-based, top-down game for classrooms. A teacher creates a game on `/teacher.html` (code, mode, questions) and starts it; students join with the code. Many games run at once. Each turn: **answer** forced curriculum questions (AP and score) → **plan** 5 beats of moves, shots and rolls in secret → **shoot**: all plans play out at once on the server. Blobs die in one hit; a kill gives +2 AP and +200 score, a correct answer +10 score. The round ends when one team is left, and the higher team score wins. Eliminated players enter a **support layer**: they keep answering for half AP into a shared team pool and spend it on blessings and curses. Design, economy numbers and the exploit list are in `docs/DESIGN.md`. Read it before touching gameplay.
+BatlHoot: a multiplayer, turn-based, top-down game for classrooms. A teacher creates a game on `/teacher.html` (code, mode, questions) and starts it; students join with the code. Many games run at once. Each turn: **answer** forced curriculum questions (AP and score) → **plan** 5 beats of moves, shots and rolls in secret → **shoot**: all plans play out at once on the server. Blobs die in one hit; a kill gives +2 AP and +200 score, a correct answer +10 score. The round ends when one team is left, and the higher team score wins. Eliminated players enter a **support layer**: they keep answering for half AP into a shared team pool and spend it on blessings and curses. Design, economy numbers and the exploit list are in `docs/DESIGN.md`. Read it before touching gameplay.
 
 ## Commands
 
