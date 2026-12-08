@@ -75,7 +75,7 @@ tests/            vitest; helpers.ts has makeRoom()/liveRoom()/kill()
 - Small modules with one job. `Room.ts` is wiring only. If a rule grows there, move it to its module.
 - Comments explain *why*, not what. Keep the short header comment at the top of each module current.
 - Player-facing text: short and plain. No emoji in the UI. Ability icons are the plain glyphs in `catalog.ts`.
-- Visual style: flat geometric shapes, team colours from `TEAMS` (palette `#E65747`, `#90DCCA`, `#F5C46B`, `#FAEB95`), dark background, minimal HUD. The support layer uses the blue-violet `--dead` colours so it looks clearly different from the living HUD.
+- Visual style: a top-down colosseum. Sand floor, stands with arches, sandstone cover, players drawn as gladiators with a team-coloured crest and shield rim (`render.ts`). Team colours come from `TEAMS` (palette `#E65747`, `#90DCCA`, `#F5C46B`, `#FAEB95`). The HUD uses parchment panels (`#FFF6D2`), dark ink text (`#3A2A22`) and serif headings. Gold and lemon are pale on sand, so give team-coloured lines a dark ink outline, and darken team-coloured text with `color-mix(... var(--ink))`. The support layer is a dark "underworld" (`--dead-*` in `styles.css`) with verdigris accents, so it looks clearly different from the living HUD.
 - Tests: use `liveRoom()` from `tests/helpers.ts` to test rules through a real `Room`. Add a test for every exploit you close.
 
 ## Git workflow

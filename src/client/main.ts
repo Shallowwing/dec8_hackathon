@@ -524,7 +524,7 @@ function renderEnd(): void {
   $('quizhead').classList.add('hidden');
   quiz.reset();
   const title =
-    m.winner === null ? 'Draw' : `<span style="color:${TEAMS[m.winner].color}">${TEAMS[m.winner].name}</span> wins`;
+    m.winner === null ? 'Draw' : `<span class="team-name" style="--c:${TEAMS[m.winner].color}">${TEAMS[m.winner].name}</span> wins`;
   const why =
     m.reason === 'elimination'
       ? 'One team left standing · the higher score wins'
@@ -535,14 +535,14 @@ function renderEnd(): void {
     .filter((t) => t.members > 0)
     .map(
       (t) =>
-        `<tr><td style="color:${TEAMS[t.id].color}">${TEAMS[t.id].name}</td><td>${t.eliminations}</td><td>${t.alive}</td><td>${t.academic}</td><td><b>${t.total}</b></td></tr>`,
+        `<tr><td class="team-name" style="--c:${TEAMS[t.id].color}">${TEAMS[t.id].name}</td><td>${t.eliminations}</td><td>${t.alive}</td><td>${t.academic}</td><td><b>${t.total}</b></td></tr>`,
     )
     .join('');
   const players = [...m.players]
     .sort((a, b) => b.score - a.score)
     .map(
       (p) =>
-        `<tr><td style="color:${TEAMS[p.team].color}">${esc(p.name)}${p.alive ? '' : ' <span class="muted">out</span>'}</td><td><b>${p.score}</b></td><td>${p.kills}</td><td>${p.correct}/${p.correct + p.wrong}</td><td>${fmtAp(p.apEarned)}</td><td>${fmtAp(p.contributed)}</td></tr>`,
+        `<tr><td class="team-name" style="--c:${TEAMS[p.team].color}">${esc(p.name)}${p.alive ? '' : ' <span class="muted">out</span>'}</td><td><b>${p.score}</b></td><td>${p.kills}</td><td>${p.correct}/${p.correct + p.wrong}</td><td>${fmtAp(p.apEarned)}</td><td>${fmtAp(p.contributed)}</td></tr>`,
     )
     .join('');
   $('end-card').innerHTML = `<h2>${title}</h2><div class="muted">${why}</div>
