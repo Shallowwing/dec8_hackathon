@@ -23,13 +23,14 @@ body.guide-page {
   background: var(--red); color: #fff6e6; font-size: 16px;
 }
 .step ul { margin: 0; padding-left: 20px; line-height: 1.6; }
+.step a { color: inherit; font-weight: 700; }
 .step li { margin-bottom: 4px; }
 .step kbd {
   font: 600 12px ui-sans-serif, system-ui; background: var(--lemon); border: 1px solid #c9a35a; border-bottom-width: 2px;
   border-radius: 4px; padding: 0 6px;
 }
 .clip { margin-bottom: 14px; border-radius: 12px; overflow: hidden; background: var(--ink); border: 2px solid var(--edge-soft); }
-.clip video { display: block; width: 100%; max-height: 420px; }
+.clip video, .clip img { display: block; width: 100%; max-height: 420px; object-fit: contain; }
 
 /* The support layer step uses the underworld colours, like the game does. */
 .dead-step { background: var(--dead-bg); border-color: var(--dead-line); color: var(--dead-text); }

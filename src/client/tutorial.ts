@@ -1,6 +1,6 @@
 // How to play (tutorial.html): fills in the numbers from the shared constants so
 // the guide never drifts from the game, lists the abilities, and hides any
-// video that hasn't been added yet (videos live in public/tutorial/).
+// video or picture that hasn't been added yet (they live in public/tutorial/).
 import { ABILITIES, ABILITY_IDS, SHOP } from '../shared/catalog';
 import {
   ACTION_COST, KILL_AP, LIVING_AP_CAP, PLAYER, POOL_RULES, QUESTIONS, REWARD_AP, SCORE, TICK_RATE, TURN, fmtAp,
@@ -50,9 +50,14 @@ if (list) {
   list.innerHTML = group('blessing', 'Blessings (teammates)') + group('curse', 'Curses (enemies)');
 }
 
-// A video that isn't there yet would show an empty, broken player. Hide it instead.
+// A video or picture that isn't there yet would show a broken box. Hide it instead.
 document.querySelectorAll<HTMLVideoElement>('.clip video').forEach((v) => {
   const hide = () => v.closest('.clip')?.classList.add('hidden');
   v.addEventListener('error', hide);
   if (v.error) hide();
+});
+document.querySelectorAll<HTMLImageElement>('.clip img').forEach((img) => {
+  const hide = () => img.closest('.clip')?.classList.add('hidden');
+  img.addEventListener('error', hide);
+  if (img.complete && img.naturalWidth === 0) hide();
 });

@@ -6,7 +6,7 @@ All numbers below live in `src/shared/constants.ts` and `src/shared/catalog.ts`.
 
 ## How to play page
 
-`/tutorial.html` explains the game in seven short sections (earn AP, move, roll, shoot, ammo, when you're out, winning), each with a video. It's linked from the join screen and from the lobby's i box, where it opens in a new tab so students keep their place (they can't rejoin after leaving yet). Every number on it is filled in from `constants.ts` and `catalog.ts`, so it never drifts from the game. Videos go in `src/client/public/tutorial/` as `answer.mp4`, `move.mp4`, `roll.mp4`, `shoot.mp4`, `ammo.mp4` and `support.mp4` (H.264 MP4, muted, short). A missing video is hidden. The production server answers Range requests so the videos can seek (Safari needs this).
+`/tutorial.html` explains the game in seven short sections (earn AP, move, roll, shoot, ammo, when you're out, winning), with a video or picture for most of them. It's linked from the join screen and from the lobby's i box, where it opens in a new tab so students keep their place (they can't rejoin after leaving yet). Every number on it is filled in from `constants.ts` and `catalog.ts`, so it never drifts from the game. Media goes in `src/client/public/tutorial/`: `answer.mp4`, `move.mp4` (which also shows a roll), `shoot.mp4`, `support.mp4` (H.264 MP4, played muted) and the picture `ammo.png`. A missing file is hidden. The production server answers Range requests so the videos can seek (Safari needs this).
 
 ## Games, codes and the teacher
 

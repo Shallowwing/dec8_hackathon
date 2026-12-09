@@ -57,7 +57,7 @@ src/client/       main.ts (student: join by code, stages, HUD, leaderboard), tea
                   render.ts (arena, plans, shots), quiz.ts, admin.ts,
                   celebrate.ts (reward animations), sound.ts (Web Audio effects + mute),
                   tutorial.ts (the How to play page: numbers filled in from constants/catalog)
-  public/tutorial/  the guide's videos: answer, move, roll, shoot, ammo, support (.mp4). A missing one is hidden
+  public/tutorial/  the guide's media: answer, move, shoot, support (.mp4) and ammo.png. A missing one is hidden
 questions/        verified question banks (JSON, committed)
 config/sources.json   which question sources load
 data/             runtime files (imports, admin settings). Git-ignored
