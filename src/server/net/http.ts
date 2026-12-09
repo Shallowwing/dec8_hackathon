@@ -17,7 +17,32 @@ const TYPES: Record<string, string> = {
   '.json': 'application/json',
   '.txt': 'text/plain; charset=utf-8',
   '.xml': 'application/xml; charset=utf-8',
+  '.mp4': 'video/mp4',
+  '.webm': 'video/webm',
 };
+
+/**
+ * A single "bytes=a-b" range, or null for the whole file. Browsers seek in
+ * videos with these, and Safari will not play a video without them.
+ * 'bad' when the range can't be satisfied.
+ */
+export function parseRange(header: string | undefined, size: number): { start: number; end: number } | null | 'bad' {
+  if (!header) return null;
+  const m = /^bytes=(\d*)-(\d*)$/.exec(header.trim());
+  if (!m || (!m[1] && !m[2])) return null; // multiple or odd ranges: send the whole file
+  let start: number;
+  let end: number;
+  if (!m[1]) {
+    // "bytes=-500": the last 500 bytes.
+    start = Math.max(0, size - Number(m[2]));
+    end = size - 1;
+  } else {
+    start = Number(m[1]);
+    end = m[2] ? Math.min(Number(m[2]), size - 1) : size - 1;
+  }
+  if (start >= size || start > end) return 'bad';
+  return { start, end };
+}
 
 function send(res: ServerResponse, status: number, body: unknown): void {
   res.writeHead(status, { 'content-type': 'application/json', 'cache-control': 'no-store' });
@@ -85,7 +110,7 @@ export function createHttpHandler(opts: { admin: QuestionAdmin; adminToken: stri
     }
   }
 
-  async function serveStatic(res: ServerResponse, path: string): Promise<void> {
+  async function serveStatic(req: IncomingMessage, res: ServerResponse, path: string): Promise<void> {
     const rel = path === '/' ? 'index.html' : path === '/admin' ? 'admin.html' : path.slice(1);
     const file = normalize(join(staticRoot, decodeURIComponent(rel)));
     if (!file.startsWith(staticRoot)) return send(res, 403, { error: 'forbidden' });
@@ -95,10 +120,27 @@ export function createHttpHandler(opts: { admin: QuestionAdmin; adminToken: stri
       // Built assets have a content hash in their name, so they can be cached forever.
       // The HTML pages must always be re-fetched, or browsers keep showing an old UI after a deploy.
       const hashed = rel.startsWith('assets/');
-      res.writeHead(200, {
+      const headers = {
         'content-type': TYPES[extname(file)] ?? 'application/octet-stream',
         'cache-control': hashed ? 'public, max-age=31536000, immutable' : 'no-cache',
-      });
+        'accept-ranges': 'bytes',
+      };
+      const range = parseRange(req.headers.range, s.size);
+      if (range === 'bad') {
+        res.writeHead(416, { 'content-range': `bytes */${s.size}` });
+        res.end();
+        return;
+      }
+      if (range) {
+        res.writeHead(206, {
+          ...headers,
+          'content-range': `bytes ${range.start}-${range.end}/${s.size}`,
+          'content-length': range.end - range.start + 1,
+        });
+        createReadStream(file, range).pipe(res);
+        return;
+      }
+      res.writeHead(200, { ...headers, 'content-length': s.size });
       createReadStream(file).pipe(res);
     } catch {
       res.writeHead(404, { 'content-type': 'text/plain' });
@@ -109,7 +151,7 @@ export function createHttpHandler(opts: { admin: QuestionAdmin; adminToken: stri
   return (req: IncomingMessage, res: ServerResponse): void => {
     const path = new URL(req.url ?? '/', 'http://x').pathname;
     if (path.startsWith('/admin/api/')) void api(req, res, path);
-    else if (req.method === 'GET') void serveStatic(res, path);
+    else if (req.method === 'GET') void serveStatic(req, res, path);
     else send(res, 405, { error: 'method not allowed' });
   };
 }

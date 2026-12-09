@@ -14,6 +14,7 @@ export default defineConfig({
         main: r('./src/client/index.html'),
         teacher: r('./src/client/teacher.html'),
         admin: r('./src/client/admin.html'),
+        tutorial: r('./src/client/tutorial.html'),
       },
     },
   },

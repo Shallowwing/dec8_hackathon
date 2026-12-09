@@ -10,7 +10,7 @@ BatlHoot: a multiplayer, turn-based, top-down game for classrooms. A teacher cre
 
 ```bash
 npm install
-npm run dev        # server :3001 (tsx watch) + Vite client :5173; /teacher.html, /admin.html
+npm run dev        # server :3001 (tsx watch) + Vite client :5173; /teacher.html, /admin.html, /tutorial.html
 npm run check      # typecheck + tests. Must pass before every push/PR
 npm test           # vitest run (tests/**/*.test.ts)
 npm run build      # client into dist/client; `npm start` serves it on :3001
@@ -55,7 +55,9 @@ src/client/       main.ts (student: join by code, stages, HUD, leaderboard), tea
                   importQuestions.ts (pasted/file quizzes → questions, checkQuestion), questionSets.ts (the teacher's saved sets, in localStorage),
                   setEditor.ts (the set editor panel), richText.ts (question text with code → safe HTML),
                   render.ts (arena, plans, shots), quiz.ts, admin.ts,
-                  celebrate.ts (reward animations), sound.ts (Web Audio effects + mute)
+                  celebrate.ts (reward animations), sound.ts (Web Audio effects + mute),
+                  tutorial.ts (the How to play page: numbers filled in from constants/catalog)
+  public/tutorial/  the guide's videos: answer, move, roll, shoot, ammo, support (.mp4). A missing one is hidden
 questions/        verified question banks (JSON, committed)
 config/sources.json   which question sources load
 data/             runtime files (imports, admin settings). Git-ignored

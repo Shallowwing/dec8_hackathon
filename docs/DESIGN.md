@@ -4,6 +4,10 @@
 
 All numbers below live in `src/shared/constants.ts` and `src/shared/catalog.ts`. If you change one there, change it here too.
 
+## How to play page
+
+`/tutorial.html` explains the game in seven short sections (earn AP, move, roll, shoot, ammo, when you're out, winning), each with a video. It's linked from the join screen and from the lobby's i box, where it opens in a new tab so students keep their place (they can't rejoin after leaving yet). Every number on it is filled in from `constants.ts` and `catalog.ts`, so it never drifts from the game. Videos go in `src/client/public/tutorial/` as `answer.mp4`, `move.mp4`, `roll.mp4`, `shoot.mp4`, `ammo.mp4` and `support.mp4` (H.264 MP4, muted, short). A missing video is hidden. The production server answers Range requests so the videos can seek (Safari needs this).
+
 ## Games, codes and the teacher
 
 - A **teacher** opens `/teacher.html` and creates a game. The server gives it a **5-character code** (no 0/O/1/I/L, so it's easy to read off a board) and the teacher a secret key, kept in their browser so a refresh rejoins the same game.

@@ -1,0 +1,52 @@
+/* How to play page. Builds on styles.css; the game pages don't scroll, this one does. */
+html:has(body.guide-page), body.guide-page { height: auto; overflow: auto; }
+body.guide-page {
+  min-height: 100vh;
+  background: radial-gradient(ellipse at 50% 0%, rgba(250, 235, 149, 0.7), rgba(233, 181, 96, 0.9) 70%) fixed, #e2a957;
+}
+.guide { width: min(760px, 94vw); margin: 0 auto; padding: 32px 0 48px; display: grid; gap: 18px; }
+.guide-head { text-align: center; }
+.guide-head h1 { font-size: clamp(28px, 5vw, 40px); letter-spacing: 0.08em; text-transform: uppercase; }
+.guide-head .tag { font-family: var(--serif); font-style: italic; color: var(--ink-soft); margin: 6px 0 12px; }
+.guide-head p { line-height: 1.55; }
+.guide-nav { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin-top: 14px; }
+.guide-nav a {
+  color: var(--ink); text-decoration: none; font-weight: 600; font-size: 14px; padding: 5px 12px;
+  background: var(--panel); border: 2px solid var(--edge-soft); border-radius: 999px;
+}
+.guide-nav a:hover { border-color: var(--ink-soft); }
+
+.step { width: auto; scroll-margin-top: 16px; }
+.step h2 { font-size: 22px; display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+.step .num {
+  display: inline-grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; flex: none;
+  background: var(--red); color: #fff6e6; font-size: 16px;
+}
+.step ul { margin: 0; padding-left: 20px; line-height: 1.6; }
+.step li { margin-bottom: 4px; }
+.step kbd {
+  font: 600 12px ui-sans-serif, system-ui; background: var(--lemon); border: 1px solid #c9a35a; border-bottom-width: 2px;
+  border-radius: 4px; padding: 0 6px;
+}
+.clip { margin-bottom: 14px; border-radius: 12px; overflow: hidden; background: var(--ink); border: 2px solid var(--edge-soft); }
+.clip video { display: block; width: 100%; max-height: 420px; }
+
+/* The support layer step uses the underworld colours, like the game does. */
+.dead-step { background: var(--dead-bg); border-color: var(--dead-line); color: var(--dead-text); }
+.dead-step .num { background: var(--dead); color: var(--ink); }
+.dead-step b { color: var(--dead); }
+.dead-step kbd { background: #3a3242; border-color: var(--dead-line); color: var(--dead-text); }
+.dead-step .clip { border-color: var(--dead-line); }
+.abilities-list h3 { color: var(--dead); margin-top: 16px; }
+.abilities-list dl { margin: 0; display: grid; gap: 6px; }
+.abilities-list dl > div { background: var(--dead-panel); border: 1px solid var(--dead-line); border-radius: 10px; padding: 8px 12px; }
+.abilities-list dt { font-weight: 700; }
+.abilities-list dt .icon { color: var(--dead); display: inline-block; width: 20px; text-align: center; }
+.abilities-list dt .cost { float: right; color: var(--sand); font-variant-numeric: tabular-nums; }
+.abilities-list dd { margin: 2px 0 0 26px; font-size: 13px; color: var(--dead-muted); }
+
+.guide-foot { text-align: center; margin: 8px 0 0; }
+.primary-link {
+  display: inline-block; background: var(--red); color: #fff6e6; text-decoration: none; font-weight: 700; padding: 10px 22px;
+  border-radius: var(--radius); box-shadow: 0 3px 0 #b33d30;
+}

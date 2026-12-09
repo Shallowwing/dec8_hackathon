@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="How to play BatlHoot: earn AP by answering, then move, roll and shoot in a turn-based colosseum arena, and help your team after you're out." />
+    <title>How to play · BatlHoot</title>
+    <link rel="stylesheet" href="./styles.css" />
+    <link rel="stylesheet" href="./tutorial.css" />
+  </head>
+  <body class="guide-page">
+    <main class="guide">
+      <header class="guide-head">
+        <h1>How to play BatlHoot</h1>
+        <p class="tag">Knowledge earns power. Survival decides how you use it.</p>
+        <p>Every turn has three stages: <b>Answer</b> questions to earn AP, <b>Plan</b> your next 5 moves in secret, then watch every plan play out at once in <b>Shoot</b>. Every blob dies in <b>one hit</b>.</p>
+        <nav class="guide-nav">
+          <a href="#ap">Earn AP</a><a href="#move">Move</a><a href="#roll">Roll</a><a href="#shoot">Shoot</a><a href="#ammo">Ammo</a><a href="#support">When you're out</a><a href="#win">Winning</a>
+        </nav>
+      </header>
+
+      <section id="ap" class="card step">
+        <h2><span class="num">1</span> Earn AP by answering</h2>
+        <div class="clip"><video src="./tutorial/answer.mp4" controls muted playsinline preload="metadata"></video></div>
+        <ul>
+          <li>For <b data-v="quizSecs"></b> seconds questions keep coming. You can't skip one, so answer as many as you can.</li>
+          <li>A right answer gives AP: <b data-v="rewardEasy"></b> on Easy, <b data-v="rewardMedium"></b> on Medium, <b data-v="rewardHard"></b> on Hard. Press <kbd>R</kbd> or the buttons to change difficulty.</li>
+          <li>A wrong answer costs you <b data-v="lockoutSecs"></b> seconds before the next question.</li>
+          <li>You can hold at most <b data-v="apCap"></b> AP, so spend it every turn.</li>
+        </ul>
+      </section>
+
+      <section id="move" class="card step">
+        <h2><span class="num">2</span> Move</h2>
+        <div class="clip"><video src="./tutorial/move.mp4" controls muted playsinline preload="metadata"></video></div>
+        <ul>
+          <li>In the Plan stage you plan <b data-v="beats"></b> beats. The dotted circle shows how far you can go in the selected beat.</li>
+          <li><b>Click or tap</b> inside it to walk there. The next beat is selected for you.</li>
+          <li>Moving costs <b data-v="moveCost"></b> AP a beat. Staying still is free: press <kbd>Tab</kbd> or <b>Stay</b> to skip a beat.</li>
+          <li>Walls block you and bullets, so use them as cover.</li>
+          <li>Your teammates see your plan. Enemies never do. Press <b>Ready</b> (<kbd>Enter</kbd>) when you're done.</li>
+        </ul>
+      </section>
+
+      <section id="roll" class="card step">
+        <h2><span class="num">3</span> Roll</h2>
+        <div class="clip"><video src="./tutorial/roll.mp4" controls muted playsinline preload="metadata"></video></div>
+        <ul>
+          <li>Set where a beat moves first, then press <kbd>Space</kbd> or <b>Roll</b>.</li>
+          <li>You roll at the start of that beat, and bullets can't hit you for <b data-v="rollSecs"></b> seconds.</li>
+          <li>A roll is part of the move, so it costs nothing extra. You can't roll in two beats in a row.</li>
+        </ul>
+      </section>
+
+      <section id="shoot" class="card step">
+        <h2><span class="num">4</span> Shoot</h2>
+        <div class="clip"><video src="./tutorial/shoot.mp4" controls muted playsinline preload="metadata"></video></div>
+        <ul>
+          <li><b>Right-click</b> a spot to shoot at it in the selected beat. On a phone or tablet, tap <b>Shoot</b>, then tap the spot.</li>
+          <li>A shot costs <b data-v="shotCost"></b> AP and fires halfway through the beat.</li>
+          <li>You walk slower in a beat where you shoot.</li>
+          <li>Enemies move too, so shoot where they <b>will be</b>, not where they are now.</li>
+          <li>A kill gives you <b data-v="killAp"></b> AP and <b data-v="killScore"></b> score.</li>
+        </ul>
+      </section>
+
+      <section id="ammo" class="card step">
+        <h2><span class="num">5</span> Ammo</h2>
+        <div class="clip"><video src="./tutorial/ammo.mp4" controls muted playsinline preload="metadata"></video></div>
+        <ul>
+          <li>You start with <b data-v="startAmmo"></b> bullets and can carry up to <b data-v="maxAmmo"></b>. Every shot uses one.</li>
+          <li>Buy more in the shop during the Answer or Plan stage: <b>Ammo</b> gives you <b data-v="ammoAmount"></b> bullets for <b data-v="ammoCost"></b> AP.</li>
+          <li><b>Resupply</b> gives <b data-v="resupplyAmount"></b> bullets to your nearest teammate for <b data-v="resupplyCost"></b> AP.</li>
+          <li>A planned shot with no bullet left is marked "no ammo". It won't fire, and it costs no AP.</li>
+        </ul>
+      </section>
+
+      <section id="support" class="card step dead-step">
+        <h2><span class="num">6</span> When you're out</h2>
+        <div class="clip"><video src="./tutorial/support.mp4" controls muted playsinline preload="metadata"></video></div>
+        <ul>
+          <li>Being eliminated doesn't end your game. You join the <b>support layer</b>.</li>
+          <li>Half your unspent AP goes into your <b>team pool</b>.</li>
+          <li>Keep answering: each right answer adds half the usual AP to the pool, and still gives you <b data-v="answerScore"></b> score.</li>
+          <li>Spend the pool on <b>blessings</b> for teammates who are still fighting, or <b>curses</b> on enemies. Pick one, then click a player on the map.</li>
+          <li>Your team can cast <b data-v="castsPerTurn"></b> times a turn, and each effect lasts until that turn's shooting ends.</li>
+        </ul>
+        <div class="abilities-list" id="abilities-list"></div>
+      </section>
+
+      <section id="win" class="card step">
+        <h2><span class="num">7</span> Winning</h2>
+        <ul>
+          <li>The round ends when only one team has blobs left.</li>
+          <li><b>The team with the higher score wins</b>, even if it isn't the team still standing.</li>
+          <li>A kill is worth <b data-v="killScore"></b> score and a right answer <b data-v="answerScore"></b>, so answering matters even after you're out.</li>
+        </ul>
+      </section>
+
+      <p class="guide-foot"><a class="primary-link" href="./">Join a game</a></p>
+    </main>
+    <script type="module" src="./tutorial.ts"></script>
+  </body>
+</html>
